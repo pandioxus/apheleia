@@ -1,7 +1,8 @@
 use std::{fmt::Debug, mem::take};
 
 use crate::{
-    extension::traits::Extension, nodedata::definition::NodeData, types::NodeId, world::World, world_commands::WorldCommand
+    extension::traits::Extension, nodedata::definition::NodeData, types::NodeId, world::World,
+    world_commands::WorldCommand,
 };
 
 pub trait NodeSubCommand: Debug {
@@ -15,13 +16,23 @@ pub struct CreateNode {
     sub_commands: Vec<Box<dyn NodeSubCommand>>,
     child_commands: Option<Vec<Box<dyn WorldCommand>>>,
 }
+#[derive(Debug)]
+pub struct NodeSetData(pub NodeData);
+#[derive(Debug)]
+pub struct NodeAddExtension<T: Extension>(pub T);
+
 impl CreateNode {
-    pub fn new(parent_id: NodeId, id: NodeId, sub_commands: Vec<Box<dyn NodeSubCommand>>, child_commands: Option<Vec<Box<dyn WorldCommand>>>) -> Box<Self> {
+    pub fn new(
+        parent_id: NodeId,
+        id: NodeId,
+        sub_commands: Vec<Box<dyn NodeSubCommand>>,
+        child_commands: Option<Vec<Box<dyn WorldCommand>>>,
+    ) -> Box<Self> {
         Box::new(Self {
             parent_id,
             id,
             sub_commands,
-            child_commands
+            child_commands,
         })
     }
 }
@@ -37,14 +48,12 @@ impl WorldCommand for CreateNode {
         let Some(commands) = take(&mut self.child_commands) else {
             return;
         };
-        for command in commands  {
+        for command in commands {
             command.execute(world);
         }
     }
 }
 
-#[derive(Debug)]
-pub struct NodeSetData(pub NodeData);
 impl NodeSetData {
     pub fn new(data: NodeData) -> Box<Self> {
         Box::new(Self(data))
@@ -56,8 +65,6 @@ impl NodeSubCommand for NodeSetData {
     }
 }
 
-#[derive(Debug)]
-pub struct NodeAddExtension<T: Extension>(pub T);
 impl<T: Extension> NodeAddExtension<T> {
     pub fn new(ext: T) -> Box<Self> {
         Box::new(NodeAddExtension(ext))

@@ -1,44 +1,36 @@
-use apheleia_types::{point::Point, size::Size};
+use apheleia_types::{point::Point, rect::Rect, size::Size};
 
 #[derive(Debug, Clone)]
 pub struct NodeData {
-    pub position: Point<i32>,
-    pub size: Size<u16>,
-
-    pub global_position: Option<Point<u16>>,
-    pub global_size: Option<Size<u16>>,
+    bound: Rect<i32, u16>,
+    global_bound: Option<Rect<u16, u16>>, //     pub position: Point<i32>,
+                                          //     pub size: Size<u16>,
+                                          //
+                                          //     pub global_position: Option<Point<u16>>,
+                                          //     pub global_size: Option<Size<u16>>,
 }
 impl NodeData {
     pub fn new(position: Point<i32>, size: Size<u16>) -> Self {
         Self {
-            position,
-            size,
-
-            global_position: None,
-            global_size: None,
+            bound: Rect { position, size },
+            global_bound: None,
         }
     }
 
-    pub fn get_bounds(&self) -> (Point<i32>, Size<u16>) {
-        (self.position.clone(), self.size.clone())
+    pub fn get_bounds(&self) -> &Rect<i32, u16> {
+        &self.bound
     }
 
-    pub fn set_global_bounds(&mut self, position: Point<u16>, size: Size<u16>) {
-        self.global_position = Some(position);
-        self.global_size = Some(size);
+    pub fn get_global_bounds(&self) -> &Option<Rect<u16, u16>> {
+        &self.global_bound
     }
 
-    pub fn set_position(&mut self, position: Point<i32>) {
-        self.position = position;
-
-        self.global_position = None;
-        self.global_size = None;
+    pub fn set_bounds(&mut self, bound: Rect<i32, u16>) {
+        self.bound = bound;
+        self.global_bound = None;
     }
 
-    pub fn set_size(&mut self, size: Size<u16>) {
-        self.size = size;
-
-        self.global_position = None;
-        self.global_size = None;
+    pub fn set_global_bounds(&mut self, global_bound: Rect<u16, u16>) {
+        self.global_bound = Some(global_bound);
     }
 }
