@@ -1,7 +1,10 @@
 use std::io;
 
 use apheleia_core::{
-    buffer::Buffer, setup_logger, style::{Style, modifiers::Modifiers}, terminal::Terminal
+    buffer::Buffer,
+    setup_logger,
+    style::{Style, modifiers::Modifiers},
+    terminal::Terminal,
 };
 
 fn main() -> io::Result<()> {
@@ -35,7 +38,7 @@ fn main() -> io::Result<()> {
     buffer.write(
         "    ",
         (0, 0),
-        -1,
+        1,
         Some(Style {
             fg: apheleia_core::style::color::Color::Default,
             bg: apheleia_core::style::color::Color::Rgba {
@@ -50,7 +53,7 @@ fn main() -> io::Result<()> {
     buffer.write(
         " ",
         (0, 0),
-        -1,
+        2,
         Some(Style {
             fg: apheleia_core::style::color::Color::Default,
             bg: apheleia_core::style::color::Color::Rgba {

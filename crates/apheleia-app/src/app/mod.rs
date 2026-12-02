@@ -1,9 +1,11 @@
 use std::{io, thread::sleep, time::Duration};
 
-use apheleia_core::{terminal::Terminal};
-use apheleia_ecs::{stores::systems::function_system::IntoSystem, types::{NodeId, SystemStage, traits::Resource}, world::World};
+use apheleia_core::terminal::Terminal;
+use apheleia_ecs::{
+    resource::traits::Resource, system::definitions::IntoSystem, types::SystemStage, world::World,
+};
 
-use crate::builder::{self, NodeBuilder};
+use crate::builder::NodeBuilder;
 
 pub struct Apheleia {
     world: World,
@@ -41,7 +43,11 @@ impl Apheleia {
         self
     }
 
-    pub fn add_system<Params: 'static>(mut self, stage: SystemStage, system: impl IntoSystem<Params>) -> Self {
+    pub fn add_system<Params: 'static>(
+        mut self,
+        stage: SystemStage,
+        system: impl IntoSystem<Params>,
+    ) -> Self {
         self.world.system_register(stage, system);
         self
     }
@@ -66,7 +72,8 @@ impl Apheleia {
         self.world.system_run(SystemStage::Render);
         self.world.system_run(SystemStage::PostRender);
 
-        self.terminal.render_clear(&mut self.world.buffer.borrow_mut())?;
+        self.terminal
+            .render_clear(&mut self.world.buffer.borrow_mut())?;
 
         Ok(())
     }
@@ -76,7 +83,8 @@ impl Apheleia {
         self.world.system_run(SystemStage::Render);
         self.world.system_run(SystemStage::PostRender);
 
-        self.terminal.render_update(&mut self.world.buffer.borrow_mut())?;
+        self.terminal
+            .render_update(&mut self.world.buffer.borrow_mut())?;
 
         Ok(())
     }
@@ -91,7 +99,7 @@ impl Apheleia {
             self.render_update()?;
 
             sleep(Duration::from_millis(16)); // TODO: Temporary. Replace with delta time tracking
-                                              // with solid 60fps
+            // with solid 60fps
         }
 
         Ok(())

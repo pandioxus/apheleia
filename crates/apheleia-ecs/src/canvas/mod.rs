@@ -11,7 +11,7 @@ pub struct Canvas {
 }
 impl Canvas {
     pub fn new(id: NodeId, nodedata: NodeData, buffer: Rc<RefCell<Buffer>>) -> Self {
-        Canvas {
+        Self {
             id,
             nodedata,
             buffer,

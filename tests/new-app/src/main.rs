@@ -4,7 +4,7 @@ use apheleia_app::app::Apheleia;
 use apheleia_core::style::{Style, color::Color};
 use apheleia_ecs::{
     canvas::Canvas,
-    system_params::query::Query,
+    query::Query,
     types::{NodeId, SystemStage},
 };
 use apheleia_types::size::Size;
@@ -17,10 +17,10 @@ fn render_test(query: Query<(NodeId, Canvas)>) {
             0,
             Some(Style {
                 bg: Color::Rgba {
-                    r: 200,
+                    r: 50,
                     g: 0,
                     b: 0,
-                    a: 255,
+                    a: 100,
                 },
                 ..Default::default()
             }),
@@ -30,11 +30,16 @@ fn render_test(query: Query<(NodeId, Canvas)>) {
 fn another_render_test(query: Query<(NodeId, Canvas)>) {
     for (id, mut canvas) in query.iter() {
         canvas.write_text(
-            format!("WEE", id).as_str(),
+            "   ",
             (0, 0),
-            1,
+            0,
             Some(Style {
-                bg: Color::Rgba { r: 0, g: 155, b: 10, a: 100 },
+                bg: Color::Rgba {
+                    r: 255,
+                    g: 255,
+                    b: 255,
+                    a: 100,
+                },
                 ..Default::default()
             }),
         );

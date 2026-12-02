@@ -14,4 +14,11 @@ impl<P: Num, S: Num> Rect<P, S> {
     pub fn get_size(&self) -> &Size<S> {
         &self.size
     }
+
+    pub fn set_position(&mut self, position: Point<P>) {
+        self.position = position;
+    }
+    pub fn set_size(&mut self, size: Size<S>) {
+        self.size = size;
+    }
 }
