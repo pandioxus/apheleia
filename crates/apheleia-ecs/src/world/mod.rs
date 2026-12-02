@@ -1,12 +1,13 @@
+pub mod bounds;
 pub mod commands;
 pub mod extensions;
+pub mod global_events;
+pub mod local_events;
 pub mod node;
 pub mod nodedata;
 pub mod resource;
 pub mod systems;
-pub mod local_events;
 pub mod tags;
-pub mod global_events;
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -15,7 +16,10 @@ use apheleia_types::id_gen::IdGenerator;
 use tree_ds::prelude::{Node, Tree};
 
 use crate::{
-    extension::store::ExtensionStore, global_events::GlobalEventRegistry, local_events::LocalEventRegistry, nodedata::store::NodeDataStore, resource::store::ResourceStore, system::store::SystemStore, tags::TagRegistry, types::NodeId, world_commands::WorldCommand
+    extension::store::ExtensionStore, global_events::GlobalEventRegistry,
+    local_events::LocalEventRegistry, nodedata::store::NodeDataStore,
+    resource::store::ResourceStore, system::store::SystemStore, tags::TagRegistry, types::NodeId,
+    world_commands::WorldCommand,
 };
 
 pub struct World {
