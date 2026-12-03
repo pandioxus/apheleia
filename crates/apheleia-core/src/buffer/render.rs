@@ -6,6 +6,7 @@ use crate::{
 
 impl Buffer {
     pub fn write(&mut self, text: &str, position: (u16, u16), z: i8, style: Option<Style>) {
+        let ignore_char = text.trim().len() == 0;
         for (offset_x, c) in text.chars().enumerate() {
             let i = position.1 * self.size.0 + position.0 + offset_x as u16;
             if position.1 >= self.size.1 {
@@ -20,9 +21,8 @@ impl Buffer {
             let cell = Cell {
                 c,
                 style: style.unwrap_or_default(),
-                transparent: false,
             };
-            z_cells.add_update_cell(z, &cell);
+            z_cells.add_update_cell(z, &cell, ignore_char);
 
             self.changed_cells
                 .push((position.0 + offset_x as u16, position.1));
@@ -52,7 +52,6 @@ impl Buffer {
                 Cell {
                     c,
                     style: style.unwrap_or_default(),
-                    transparent: false,
                 },
             );
 

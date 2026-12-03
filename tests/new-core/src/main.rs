@@ -25,13 +25,13 @@ fn main() -> io::Result<()> {
         (0, 0),
         0,
         Some(Style {
-            fg: apheleia_core::style::color::Color::Rgba {
+            fg: apheleia_core::style::color::Color::RGB {
                 r: 128,
                 g: 97,
                 b: 46,
-                a: 120,
             },
             bg: apheleia_core::style::color::Color::Default,
+            bg_alpha: 150,
             modifiers: Modifiers::BOLD | Modifiers::ITALIC,
         }),
     );
@@ -41,12 +41,12 @@ fn main() -> io::Result<()> {
         1,
         Some(Style {
             fg: apheleia_core::style::color::Color::Default,
-            bg: apheleia_core::style::color::Color::Rgba {
+            bg: apheleia_core::style::color::Color::RGB {
                 r: 0,
                 g: 126,
                 b: 126,
-                a: 255,
             },
+            bg_alpha: 150,
             modifiers: Modifiers::BOLD | Modifiers::ITALIC,
         }),
     );
@@ -56,12 +56,12 @@ fn main() -> io::Result<()> {
         2,
         Some(Style {
             fg: apheleia_core::style::color::Color::Default,
-            bg: apheleia_core::style::color::Color::Rgba {
+            bg: apheleia_core::style::color::Color::RGB {
                 r: 255,
                 g: 255,
                 b: 255,
-                a: 100,
             },
+            bg_alpha: 50,
             modifiers: Modifiers::BOLD | Modifiers::ITALIC,
         }),
     );

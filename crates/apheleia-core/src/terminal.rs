@@ -9,7 +9,7 @@ use std::{
 
 use crossterm::{
     cursor::{self, MoveTo},
-    event::{self, Event},
+    event::{self},
     execute, queue,
     style::{
         self, Color, Print, SetAttribute, SetAttributes, SetBackgroundColor, SetForegroundColor,
@@ -19,7 +19,10 @@ use crossterm::{
 use tracing::info;
 
 use crate::{
-    buffer::Buffer, cell::layered::MultiLayerCellTrait, events::CrosstermEvent, style::{Style, modifiers::Modifiers}
+    buffer::Buffer,
+    cell::layered::MultiLayerCellTrait,
+    events::CrosstermEvent,
+    style::{Style, modifiers::Modifiers},
 };
 
 static mut QUEUE_COUNT: u32 = 0;
@@ -112,7 +115,7 @@ impl Terminal {
             let result_cell = z_cells.result();
 
             if let Some(result_cell) = result_cell {
-                if result_cell.transparent {
+                if result_cell.style.bg_alpha == 0 {
                     queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
                     batch_text.clear();
@@ -201,7 +204,7 @@ impl Terminal {
                 if let Some(result_cell) = result_cell {
                     *cell = result_cell.clone();
 
-                    if result_cell.transparent {
+                    if result_cell.style.bg_alpha == 0 {
                         queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
                         batch_text.clear();
@@ -302,7 +305,7 @@ fn queue_batch(
         crate::style::color::Color::Grey => Color::Grey,
         crate::style::color::Color::White => Color::White,
         crate::style::color::Color::Ansi(v) => Color::AnsiValue(v),
-        crate::style::color::Color::Rgba { r, g, b, a: _a } => Color::Rgb { r, g, b },
+        crate::style::color::Color::RGB { r, g, b } => Color::Rgb { r, g, b },
     };
 
     let bg: crossterm::style::Color = match style.bg {
@@ -325,7 +328,7 @@ fn queue_batch(
         crate::style::color::Color::Grey => Color::Grey,
         crate::style::color::Color::White => Color::White,
         crate::style::color::Color::Ansi(v) => Color::AnsiValue(v),
-        crate::style::color::Color::Rgba { r, g, b, a: _a } => Color::Rgb { r, g, b },
+        crate::style::color::Color::RGB { r, g, b } => Color::Rgb { r, g, b },
     };
 
     queue!(stdout, SetAttribute(style::Attribute::Reset))?;

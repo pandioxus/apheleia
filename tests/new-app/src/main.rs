@@ -16,12 +16,7 @@ fn render_test(query: Query<(NodeId, Canvas)>) {
             (0, 0),
             0,
             Some(Style {
-                bg: Color::Rgba {
-                    r: 50,
-                    g: 0,
-                    b: 0,
-                    a: 100,
-                },
+                bg: Color::RGB { r: 50, g: 0, b: 0 },
                 ..Default::default()
             }),
         );
@@ -34,11 +29,10 @@ fn another_render_test(query: Query<(NodeId, Canvas)>) {
             (0, 0),
             0,
             Some(Style {
-                bg: Color::Rgba {
+                bg: Color::RGB {
                     r: 255,
                     g: 255,
                     b: 255,
-                    a: 100,
                 },
                 ..Default::default()
             }),
