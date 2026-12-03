@@ -20,7 +20,7 @@ use tracing::info;
 
 use crate::{
     buffer::Buffer,
-    cell::layered::{self, LayeredCellsTrait},
+    cell::layered::LayeredCellsTrait,
     events::CrosstermEvent,
     style::{Style, modifiers::Modifiers},
 };
