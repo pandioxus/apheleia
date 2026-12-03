@@ -43,7 +43,7 @@ impl Canvas {
                 c,
                 style: style.unwrap_or_default(),
             };
-            self.buffer.borrow_mut().write_update_at_cell(
+            self.buffer.borrow_mut().upsert_at(
                 &cell,
                 (
                     bounds_position.x + position.0 + offset_x,
