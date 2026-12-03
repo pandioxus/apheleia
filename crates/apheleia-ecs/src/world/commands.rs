@@ -1,6 +1,6 @@
 use std::mem::take;
 
-use crate::{world::World, commands::WorldCommand, worl
+use crate::{commands::WorldCommand, world::World};
 
 impl World {
     #[inline]
