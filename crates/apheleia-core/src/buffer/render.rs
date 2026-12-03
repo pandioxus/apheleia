@@ -21,7 +21,7 @@ impl Buffer {
             .unwrap()
             .1;
 
-        z_cells.add_update_cell(z, cell, ignore_char);
+        z_cells.upsert_cell(z, cell, ignore_char);
     }
 
     pub fn write_at_cell(&mut self, cell: &Cell, position: (u16, u16), z: i8) {
@@ -34,7 +34,7 @@ impl Buffer {
             .unwrap()
             .1;
 
-        z_cells.add_cell(z, cell);
+        z_cells.insert_cell(z, cell);
     }
 
     pub fn write(&mut self, text: &str, position: (u16, u16), z: i8, style: Option<Style>) {
@@ -54,7 +54,7 @@ impl Buffer {
                 c,
                 style: style.unwrap_or_default(),
             };
-            z_cells.add_update_cell(z, &cell, ignore_char);
+            z_cells.upsert_cell(z, &cell, ignore_char);
 
             self.changed_cells
                 .push((position.0 + offset_x as u16, position.1));
@@ -79,7 +79,7 @@ impl Buffer {
             }
 
             let (_, z_cells) = &mut self.cells[i as usize];
-            z_cells.add_cell(
+            z_cells.insert_cell(
                 z,
                 &Cell {
                     c,
@@ -117,6 +117,6 @@ impl Buffer {
     pub fn clear_cell_on_z(&mut self, position: (u16, u16), z: i8) {
         self.cells[(position.1 * self.size.0 + position.0) as usize]
             .1
-            .clear_on_z(z);
+            .remove_on_z(z);
     }
 }

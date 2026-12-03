@@ -112,7 +112,7 @@ impl Terminal {
             }
 
             let (cell, z_cells) = buffer.get_cell_mut((current_pos.0 + offset_x, current_pos.1));
-            let result_cell = z_cells.result();
+            let result_cell = z_cells.composite();
 
             if let Some(result_cell) = result_cell {
                 if result_cell.style.bg_alpha == 0 {
@@ -199,7 +199,7 @@ impl Terminal {
         for y in 0..buffer.size.1 {
             for x in 0..buffer.size.0 {
                 let (cell, z_cells) = buffer.get_cell_mut((x, y));
-                let result_cell = z_cells.result();
+                let result_cell = z_cells.composite();
 
                 if let Some(result_cell) = result_cell {
                     *cell = result_cell.clone();
