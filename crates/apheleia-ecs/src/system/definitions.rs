@@ -17,9 +17,8 @@ pub trait IntoSystem<Params> {
 
 struct FunctionSystem<F, Params> {
     func: F,
-    _marker: PhantomData<fn() -> Params>
+    _marker: PhantomData<fn() -> Params>,
 }
-
 
 macro_rules! impl_into_system {
     ($($param:ident),*) => {

@@ -1,7 +1,6 @@
 pub mod buffer;
 pub mod cell;
 pub mod events;
-pub mod rich_string;
 pub mod style;
 pub mod terminal;
 
