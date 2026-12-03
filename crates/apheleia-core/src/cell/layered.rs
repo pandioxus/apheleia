@@ -15,7 +15,7 @@ impl MultiLayerCellTrait for LayeredCells {
     fn upsert_cell(&mut self, z: i8, cell: &Cell, ignore_char: bool) {
         let c_cell = self.iter_mut().find(|(cell_z, _)| *cell_z == z);
         if let Some((_, c)) = c_cell {
-            c.update(cell, ignore_char);
+            c.blend(cell, ignore_char);
             return;
         }
 
@@ -42,7 +42,7 @@ impl MultiLayerCellTrait for LayeredCells {
 
         let (_, mut result_cell) = self.first().cloned()?;
         for (_, cell) in &self[1..] {
-            result_cell.update(cell, false);
+            result_cell.blend(cell, false);
         }
         Some(result_cell)
     }

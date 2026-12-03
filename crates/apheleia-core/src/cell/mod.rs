@@ -20,7 +20,7 @@ impl Default for Cell {
     }
 }
 impl Cell {
-    pub fn update(&mut self, upper_cell: &Cell, ignore_char: bool) {
+    pub fn blend(&mut self, upper_cell: &Cell, ignore_char: bool) {
         if self.style.bg_alpha == 0 {
             *self = upper_cell.clone();
             return;
