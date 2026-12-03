@@ -1,14 +1,19 @@
-pub(crate) mod cell;
 pub mod buffer;
-pub mod terminal;
-pub mod style;
-pub mod rich_string;
+pub mod cell;
 pub mod events;
+pub mod rich_string;
+pub mod style;
+pub mod terminal;
 
 use std::error::Error;
 
-use tracing::{info};
-use tracing_subscriber::{EnvFilter, fmt::{self, FormatEvent, FormatFields, format::Writer}, prelude::*, registry::LookupSpan};
+use tracing::info;
+use tracing_subscriber::{
+    EnvFilter,
+    fmt::{self, FormatEvent, FormatFields, format::Writer},
+    prelude::*,
+    registry::LookupSpan,
+};
 
 struct CustomFormatter;
 
@@ -48,8 +53,7 @@ pub fn setup_logger() -> Result<tracing_appender::non_blocking::WorkerGuard, Box
     let (non_blocking, guard) = tracing_appender::non_blocking(file_appender);
 
     // Filter levels for the file (defaults to DEBUG; can be overridden via RUST_LOG)
-    let file_filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("debug"));
+    let file_filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("debug"));
 
     // File Layer ONLY
     let file_layer = fmt::layer()
@@ -59,9 +63,7 @@ pub fn setup_logger() -> Result<tracing_appender::non_blocking::WorkerGuard, Box
         .with_filter(file_filter);
 
     // Register only the file layer
-    tracing_subscriber::registry()
-        .with(file_layer)
-        .init();
+    tracing_subscriber::registry().with(file_layer).init();
 
     info!(target: "CORE", "Log started");
 

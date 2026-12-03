@@ -1,6 +1,6 @@
 use std::{cell::RefCell, rc::Rc};
 
-use apheleia_core::{buffer::Buffer, style::Style};
+use apheleia_core::{buffer::Buffer, cell::Cell, style::Style};
 
 use crate::{nodedata::definition::NodeData, types::NodeId};
 
@@ -18,8 +18,47 @@ impl Canvas {
         }
     }
 
-    // TODO: Temporary to get something drawn
     pub fn write_text(&mut self, text: &str, position: (u16, u16), z: i8, style: Option<Style>) {
-        self.buffer.borrow_mut().write(text, position, z, style);
+        let bounds = self.nodedata.get_global_bounds().as_ref().unwrap();
+        let bounds_position = bounds.get_position();
+        let size = bounds.get_size();
+
+        let ignore_char = text.trim().len() == 0;
+
+        let mut offset_y = 0u16;
+        let mut offset_x = 0u16;
+        for c in text.chars() {
+            if offset_x as u16 >= size.w || offset_y >= size.h {
+                offset_x += 1;
+                continue;
+            }
+
+            if c == '\n' {
+                offset_y += 1;
+                offset_x = 0;
+                continue;
+            }
+
+            let cell = Cell {
+                c,
+                style: style.unwrap_or_default(),
+            };
+            self.buffer.borrow_mut().write_update_at_cell(
+                &cell,
+                (
+                    bounds_position.x + position.0 + offset_x,
+                    bounds_position.y + position.1 + offset_y,
+                ),
+                z,
+                ignore_char,
+            );
+
+            offset_x += 1;
+        }
     }
+
+    // // TODO: Temporary to get something drawn
+    // pub fn write_text(&mut self, text: &str, position: (u16, u16), z: i8, style: Option<Style>) {
+    //     self.buffer.borrow_mut().write(text, position, z, style);
+    // }
 }

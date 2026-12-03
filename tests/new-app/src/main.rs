@@ -12,7 +12,7 @@ use apheleia_types::size::Size;
 fn render_test(query: Query<(NodeId, Canvas)>) {
     for (id, mut canvas) in query.iter() {
         canvas.write_text(
-            format!("hello {}", id).as_str(),
+            format!("hello {}\nworld", id).as_str(),
             (0, 0),
             0,
             Some(Style {
@@ -44,6 +44,6 @@ fn main() -> io::Result<()> {
     Apheleia::new()
         .create_child(|builder| builder.set_size(Size { w: 10, h: 10 }))
         .add_system(SystemStage::Render, render_test)
-        .add_system(SystemStage::Render, another_render_test)
+        // .add_system(SystemStage::Render, another_render_test)
         .run()
 }

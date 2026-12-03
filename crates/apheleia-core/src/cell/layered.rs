@@ -5,7 +5,7 @@ use crate::cell::Cell;
 pub type MultiLayerCell = SmallVec<[(i8, Cell); 2]>;
 pub trait MultiLayerCellTrait {
     fn add_update_cell(&mut self, z: i8, cell: &Cell, ignore_char: bool);
-    fn add_cell(&mut self, z: i8, cell: Cell);
+    fn add_cell(&mut self, z: i8, cell: &Cell);
 
     fn clear_on_z(&mut self, z: i8);
 
@@ -21,14 +21,14 @@ impl MultiLayerCellTrait for MultiLayerCell {
 
         self.push((z, cell.clone()));
     }
-    fn add_cell(&mut self, z: i8, cell: Cell) {
+    fn add_cell(&mut self, z: i8, cell: &Cell) {
         let c_cell = self.iter_mut().find(|(cell_z, _)| *cell_z == z);
         if let Some((_, c)) = c_cell {
-            *c = cell;
+            *c = cell.clone();
             return;
         }
 
-        self.push((z, cell));
+        self.push((z, cell.clone()));
     }
 
     fn clear_on_z(&mut self, z: i8) {

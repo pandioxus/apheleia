@@ -5,6 +5,38 @@ use crate::{
 };
 
 impl Buffer {
+    pub fn write_update_at_cell(
+        &mut self,
+        cell: &Cell,
+        position: (u16, u16),
+        z: i8,
+        ignore_char: bool,
+    ) {
+        assert!(position.0 < self.size.0);
+        assert!(position.1 < self.size.1);
+
+        let z_cells = &mut self
+            .cells
+            .get_mut((position.1 * self.size.0 + position.0) as usize)
+            .unwrap()
+            .1;
+
+        z_cells.add_update_cell(z, cell, ignore_char);
+    }
+
+    pub fn write_at_cell(&mut self, cell: &Cell, position: (u16, u16), z: i8) {
+        assert!(position.0 < self.size.0);
+        assert!(position.1 < self.size.1);
+
+        let z_cells = &mut self
+            .cells
+            .get_mut((position.1 * self.size.0 + position.0) as usize)
+            .unwrap()
+            .1;
+
+        z_cells.add_cell(z, cell);
+    }
+
     pub fn write(&mut self, text: &str, position: (u16, u16), z: i8, style: Option<Style>) {
         let ignore_char = text.trim().len() == 0;
         for (offset_x, c) in text.chars().enumerate() {
@@ -49,7 +81,7 @@ impl Buffer {
             let (_, z_cells) = &mut self.cells[i as usize];
             z_cells.add_cell(
                 z,
-                Cell {
+                &Cell {
                     c,
                     style: style.unwrap_or_default(),
                 },
