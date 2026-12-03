@@ -1,14 +1,14 @@
-pub mod world_commands;
-pub mod nodedata;
-pub mod world;
 pub mod canvas;
+pub mod commands;
 pub mod extension;
+pub mod global_events;
+pub mod local_events;
+pub mod nodedata;
+pub mod query;
 pub mod resource;
 pub mod system;
-pub mod local_events;
-pub mod query;
-pub mod global_events;
 pub mod tags;
+pub mod world;
 
 pub mod types {
     pub type NodeId = u16;
@@ -23,6 +23,6 @@ pub mod types {
 
         PreRender = 4,
         Render = 5,
-        PostRender = 6
+        PostRender = 6,
     }
 }

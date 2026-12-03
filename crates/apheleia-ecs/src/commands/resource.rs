@@ -1,4 +1,4 @@
-use crate::{resource::traits::Resource, world_commands::WorldCommand};
+use crate::{resource::traits::Resource, commands::WorldCommand};
 
 #[derive(Debug)]
 pub struct InsertResource<T: Resource>(T);

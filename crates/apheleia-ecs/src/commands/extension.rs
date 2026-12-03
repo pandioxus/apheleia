@@ -1,4 +1,4 @@
-use crate::{extension::traits::Extension, types::NodeId, world_commands::WorldCommand};
+use crate::{extension::traits::Extension, types::NodeId, commands::WorldCommand};
 
 #[derive(Debug)]
 pub struct AddExtension<T: Extension>(pub NodeId, pub T);

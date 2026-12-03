@@ -1,4 +1,4 @@
-use crate::{nodedata::definition::NodeData, types::NodeId, world_commands::WorldCommand};
+use crate::{nodedata::definition::NodeData, types::NodeId, commands::WorldCommand};
 
 #[derive(Debug)]
 pub struct SetNodeData(pub NodeId, pub NodeData);

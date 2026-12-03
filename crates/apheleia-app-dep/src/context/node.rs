@@ -1,10 +1,15 @@
 use std::collections::VecDeque;
 
 use apheleia_ecs::{
-    world_commands::{
+    commands::{
         extension::AddExtensionToNode, node::SetDataForNode, resource::AddResource,
         system::AddSystem,
-    }, nodedata::NodeData, stores::system::function_system::IntoSystem, traits::{context_command::ContextCommand, extension::Extension, resource::Resource}, types::{NodeId, SystemRunStage}, world::World
+    },
+    nodedata::NodeData,
+    stores::system::function_system::IntoSystem,
+    traits::{context_command::ContextCommand, extension::Extension, resource::Resource},
+    types::{NodeId, SystemRunStage},
+    world::World,
 };
 use log::info;
 

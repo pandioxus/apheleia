@@ -19,7 +19,7 @@ use crate::{
     extension::store::ExtensionStore, global_events::GlobalEventRegistry,
     local_events::LocalEventRegistry, nodedata::store::NodeDataStore,
     resource::store::ResourceStore, system::store::SystemStore, tags::TagRegistry, types::NodeId,
-    world_commands::WorldCommand,
+    commands::WorldCommand,
 };
 
 pub struct World {

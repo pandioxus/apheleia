@@ -7,7 +7,7 @@ use std::{
 
 use apheleia_core::{buffer::Buffer, types::Vec2};
 use apheleia_ecs::{
-    world_commands::node::{ComputeAllBounds, ComputeAllGlobalBounds},
+    commands::node::{ComputeAllBounds, ComputeAllGlobalBounds},
     stores::{
         events::{EventRegistry, RenderDirty},
         nodebuffer::NodeBufferStore,

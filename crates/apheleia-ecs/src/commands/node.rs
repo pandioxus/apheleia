@@ -2,7 +2,7 @@ use std::{fmt::Debug, mem::take};
 
 use crate::{
     extension::traits::Extension, nodedata::definition::NodeData, types::NodeId, world::World,
-    world_commands::WorldCommand,
+    commands::WorldCommand,
 };
 
 pub trait NodeSubCommand: Debug {

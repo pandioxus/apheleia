@@ -6,12 +6,17 @@ use crate::{
     node_definer::{EmptyNode, NodeDefiner},
 };
 use apheleia_ecs::{
-    world_commands::{
+    commands::{
         node::{
             ComputeBoundsForNode, ComputeGlobalBoundsForNode, RelateChildWithParent, SetDataForNode,
         },
         tag::TagNode,
-    }, nodedata::NodeData, runtime_expressions::{ExprVec, Expression}, traits::{context_command::ContextCommand, tag::TagTrait}, types::NodeId, world::World
+    },
+    nodedata::NodeData,
+    runtime_expressions::{ExprVec, Expression},
+    traits::{context_command::ContextCommand, tag::TagTrait},
+    types::NodeId,
+    world::World,
 };
 use indexmap::IndexSet;
 use log::info;
