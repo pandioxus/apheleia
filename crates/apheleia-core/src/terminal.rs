@@ -89,8 +89,8 @@ impl Terminal {
     pub fn render_update(&mut self, buffer: &mut Buffer) -> io::Result<()> {
         info!(target: "CORE", "RENDER UPDATE - Started");
 
-        buffer.changed_cells.sort_unstable_by_key(|v| (v.1, v.0));
-        buffer.changed_cells.dedup();
+        buffer.dirty.sort_unstable_by_key(|v| (v.1, v.0));
+        buffer.dirty.dedup();
 
         let mut batch_text = String::new();
         let mut current_style = Style::default();
@@ -100,7 +100,7 @@ impl Terminal {
         unsafe {
             QUEUE_COUNT = 0;
         }
-        let changed_cells = take(&mut buffer.changed_cells);
+        let changed_cells = take(&mut buffer.dirty);
         for (x, y) in changed_cells {
             if current_pos.1 != y || current_pos.0 + offset_x != x {
                 queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
