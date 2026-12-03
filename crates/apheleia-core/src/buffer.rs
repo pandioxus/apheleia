@@ -3,7 +3,7 @@ use smallvec::SmallVec;
 use crate::{
     cell::{
         Cell,
-        layered::{LayeredCells, MultiLayerCellTrait},
+        layered::{LayeredCells, LayeredCellsTrait},
     },
     style::Style,
 };
