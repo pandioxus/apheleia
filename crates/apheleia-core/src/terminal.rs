@@ -20,7 +20,7 @@ use tracing::info;
 
 use crate::{
     buffer::Buffer,
-    cell::layered::LayeredCellsTrait,
+    cell::layered::{self, LayeredCellsTrait},
     events::CrosstermEvent,
     style::{Style, modifiers::Modifiers},
 };
@@ -89,8 +89,9 @@ impl Terminal {
     pub fn render_update(&mut self, buffer: &mut Buffer) -> io::Result<()> {
         info!(target: "CORE", "RENDER UPDATE - Started");
 
-        buffer.dirty.sort_unstable_by_key(|v| (v.1, v.0));
-        buffer.dirty.dedup();
+        let mut dirty_cells = take(buffer.get_dirty());
+        dirty_cells.sort_unstable_by_key(|v| (v.1, v.0));
+        dirty_cells.dedup();
 
         let mut batch_text = String::new();
         let mut current_style = Style::default();
@@ -100,8 +101,7 @@ impl Terminal {
         unsafe {
             QUEUE_COUNT = 0;
         }
-        let changed_cells = take(&mut buffer.dirty);
-        for (x, y) in changed_cells {
+        for (x, y) in dirty_cells {
             if current_pos.1 != y || current_pos.0 + offset_x != x {
                 queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
@@ -111,11 +111,11 @@ impl Terminal {
                 offset_x = 0;
             }
 
-            let (cell, z_cells) = buffer.get_cell_mut((current_pos.0 + offset_x, current_pos.1));
-            let result_cell = z_cells.composite();
+            let (cell, layered_cells) = buffer.get_mut((current_pos.0 + offset_x, current_pos.1));
+            let composed_cell = layered_cells.composite();
 
-            if let Some(result_cell) = result_cell {
-                if result_cell.style.bg_alpha == 0 {
+            if let Some(composed_cell) = composed_cell {
+                if composed_cell.style.bg_alpha == 0 {
                     queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
                     batch_text.clear();
@@ -129,34 +129,34 @@ impl Terminal {
                     continue;
                 }
 
-                if result_cell == *cell {
+                if composed_cell == *cell {
                     queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
                     batch_text.clear();
                     current_pos = (x, y);
-                    current_style = result_cell.style;
+                    current_style = composed_cell.style;
                     offset_x = 0;
 
-                    batch_text.push(result_cell.c);
+                    batch_text.push(composed_cell.c);
                     continue;
                 }
 
-                if result_cell.style != current_style {
+                if composed_cell.style != current_style {
                     queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
                     batch_text.clear();
                     current_pos = (x, y);
-                    current_style = result_cell.style;
+                    current_style = composed_cell.style;
                     offset_x = 1;
 
-                    batch_text.push(result_cell.c);
+                    batch_text.push(composed_cell.c);
 
-                    *cell = result_cell;
+                    *cell = composed_cell;
                     continue;
                 }
 
-                batch_text.push(result_cell.c);
-                *cell = result_cell;
+                batch_text.push(composed_cell.c);
+                *cell = composed_cell;
             } else {
                 queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
@@ -198,10 +198,10 @@ impl Terminal {
         }
         for y in 0..buffer.size.1 {
             for x in 0..buffer.size.0 {
-                let (cell, z_cells) = buffer.get_cell_mut((x, y));
-                let result_cell = z_cells.composite();
+                let (cell, layer_cells) = buffer.get_mut((x, y));
+                let composed_cell = layer_cells.composite();
 
-                if let Some(result_cell) = result_cell {
+                if let Some(result_cell) = composed_cell {
                     *cell = result_cell.clone();
 
                     if result_cell.style.bg_alpha == 0 {
@@ -240,7 +240,7 @@ impl Terminal {
 
         self.stdout.flush()?;
 
-        buffer.clear_changed();
+        buffer.clear_dirty();
 
         info!(target: "CORE", "RENDER CLEAR - Ended. Flushed {} render queue calls", unsafe {QUEUE_COUNT});
         Ok(())

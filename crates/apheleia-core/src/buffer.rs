@@ -38,6 +38,19 @@ impl Buffer {
         self.dirty.clear();
     }
 
+    pub fn get_mut(&mut self, position: (u16, u16)) -> &mut (Cell, LayeredCells) {
+        assert!(position.0 < self.size.0);
+        assert!(position.1 < self.size.1);
+
+        &mut self.cells[(position.1 * self.size.0 + position.0) as usize]
+    }
+    pub fn get_cell(&self, position: (u16, u16)) -> &Cell {
+        assert!(position.0 < self.size.0);
+        assert!(position.1 < self.size.1);
+
+        &self.cells[(position.1 * self.size.0 + position.0) as usize].0
+    }
+
     pub fn get_layered_cells(&self, position: (u16, u16)) -> &LayeredCells {
         assert!(position.0 < self.size.0);
         assert!(position.1 < self.size.1);
