@@ -27,25 +27,40 @@ use crate::{
 
 static mut QUEUE_COUNT: u32 = 0;
 
+/// The color depth the terminal supports.
 #[derive(Debug)]
 pub enum ColorSpace {
     Monochrome,
-    Ansi,      // 4 bit
-    HighColor, // 8 bit
-    TrueColor, // 24 bit
+    Ansi,
+    HighColor,
+    TrueColor,
 }
 
+/// The capability of what the current terminal is able to display.
 #[derive(Debug)]
 pub struct TerminalCapabilities {
+    /// The color depth the terminal supports.
     pub color_space: ColorSpace,
 }
 
+/// A handle to the terminal used for drawing frames and reading input events.
+///
+/// `Terminal` owns the output stream and the detected [`TerminalCapabilities`].
+/// Create one with [`Terminal::new`], call [`Terminal::init`] before drawing,
+/// and use [`Terminal::render_update`] or [`Terminal::render_clear`] to write a
+/// [`Buffer`] to the screen.
 pub struct Terminal {
-    stdout: Stdout, // TODO: Temporary, eventually abstract this into the backend
+    // TODO: Temporary, eventually abstract this into the backend
+    stdout: Stdout,
 
+    /// The color and feature support detected for this terminal.
     pub capabilities: TerminalCapabilities,
 }
 impl Terminal {
+    /// Creates a new `Terminal` attached to standard output.
+    ///
+    /// This detects the terminal's capabilities but does not change terminal
+    /// state. Call [`Terminal::init`] to prepare the terminal for rendering.
     #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
@@ -54,6 +69,11 @@ impl Terminal {
         }
     }
 
+    /// Prepares the terminal for rendering by hiding the cursor.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the terminal command cannot be written to standard output.
     pub fn init(&mut self) -> io::Result<()> {
         execute!(self.stdout, cursor::Hide)?;
         // TODO: Use alternate screen
@@ -61,10 +81,20 @@ impl Terminal {
         Ok(())
     }
 
-    pub fn size(&mut self) -> Result<(u16, u16), io::Error> {
+    /// Returns the current terminal size as `(columns, rows)`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the size cannot be queried from the terminal.
+    pub fn get_size(&mut self) -> Result<(u16, u16), io::Error> {
         crossterm::terminal::size()
     }
 
+    /// Starts a background thread that forwards terminal input and timing events.
+    ///
+    /// The returned receiver yields [`CrosstermEvent::Event`] for each input
+    /// event, and [`CrosstermEvent::Tick`] roughly every 16 milliseconds when no
+    /// input arrives. The thread exits once the receiver is dropped.
     pub fn events(&mut self) -> mpsc::Receiver<CrosstermEvent> {
         let (tx, rx) = mpsc::channel::<CrosstermEvent>();
         let tick_rate = Duration::from_millis(16);
@@ -86,6 +116,16 @@ impl Terminal {
         rx
     }
 
+    /// Draws only the cells that changed since the last render.
+    ///
+    /// Changed cells are sorted by position, adjacent cells with the same style
+    /// are batched into a single write, and the buffer's changed-cell list is
+    /// consumed. Cells whose result has a background alpha of zero, or which have
+    /// no result, are drawn as spaces. The output is flushed before returning.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if writing to or flushing standard output fails.
     pub fn render_update(&mut self, buffer: &mut Buffer) -> io::Result<()> {
         info!(target: "CORE", "RENDER UPDATE - Started");
 
@@ -184,6 +224,16 @@ impl Terminal {
         Ok(())
     }
 
+    /// Clears the screen and redraws every cell in the buffer.
+    ///
+    /// Unlike [`Terminal::render_update`], this redraws the full buffer rather
+    /// than only changed cells. Each cell's resolved result is copied into the
+    /// buffer, and the buffer's changed-cell tracking is reset afterward.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if clearing the screen, writing output, or flushing
+    /// standard output fails.
     pub fn render_clear(&mut self, buffer: &mut Buffer) -> io::Result<()> {
         info!(target: "CORE", "RENDER CLEAR - Started");
 

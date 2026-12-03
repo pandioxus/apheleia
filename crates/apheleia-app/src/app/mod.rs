@@ -17,7 +17,7 @@ impl Apheleia {
         let mut term = Terminal::new();
         term.init().expect("Couldn't initialize terminal");
 
-        let size = term.size().expect("Couuldn't get terminal size");
+        let size = term.get_size().expect("Couuldn't get terminal size");
 
         Self {
             world: World::new(size),
