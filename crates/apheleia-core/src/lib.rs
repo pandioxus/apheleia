@@ -15,6 +15,7 @@ use tracing_subscriber::{
 };
 
 /// NOTE: AI Used to write this
+///
 /// A [`FormatEvent`] implementation that writes each log event as a single line.
 ///
 /// Each line has the form `[LEVEL] [TIMESTAMP] [TARGET] message`, where the
@@ -52,6 +53,7 @@ where
 }
 
 /// NOTE: AI Used to write this
+///
 /// Initializes the global tracing subscriber to write logs to `app.log`.
 ///
 /// Logs are written in the current directory through a non-blocking writer, so
