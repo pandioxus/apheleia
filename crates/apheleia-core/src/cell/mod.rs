@@ -29,6 +29,18 @@ impl Default for Cell {
     }
 }
 impl Cell {
+    /// Composites `upper_cell` onto this cell in place.
+    ///
+    /// If this cell's background is fully transparent, it is replaced entirely by
+    /// `upper_cell`. If `upper_cell`'s background is fully transparent, this cell
+    /// is left unchanged. Otherwise, the upper cell's modifiers and foreground are
+    /// applied, and its background is blended over this cell's background. The
+    /// blend uses [`standard_blend`] when both backgrounds are set to a concrete
+    /// color, and keeps whichever background is set when the other is
+    /// [`Color::Default`].
+    ///
+    /// When `ignore_char` is `true`, the character is replaced with the upper
+    /// cell's character. When it is `false`, this cell keeps its own character.
     pub fn blend(&mut self, upper_cell: &Cell, ignore_char: bool) {
         if self.style.bg_alpha == 0 {
             *self = upper_cell.clone();
