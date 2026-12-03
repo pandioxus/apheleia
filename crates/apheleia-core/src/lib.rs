@@ -14,8 +14,13 @@ use tracing_subscriber::{
     registry::LookupSpan,
 };
 
+/// NOTE: AI Used to write this
+/// A [`FormatEvent`] implementation that writes each log event as a single line.
+///
+/// Each line has the form `[LEVEL] [TIMESTAMP] [TARGET] message`, where the
+/// timestamp uses local time formatted as `YYYY-MM-DD HH:MM:SS`. Fields are
+/// formatted by the subscriber's configured field formatter.
 struct CustomFormatter;
-
 impl<S, N> FormatEvent<S, N> for CustomFormatter
 where
     S: tracing::Subscriber + for<'a> LookupSpan<'a>,
@@ -46,6 +51,32 @@ where
     }
 }
 
+/// NOTE: AI Used to write this
+/// Initializes the global tracing subscriber to write logs to `app.log`.
+///
+/// Logs are written in the current directory through a non-blocking writer, so
+/// the returned [`WorkerGuard`](tracing_appender::non_blocking::WorkerGuard)
+/// must be kept alive for the lifetime of the program. Dropping it stops the
+/// background writer and may lose buffered log lines.
+///
+/// The minimum level defaults to `debug` and can be overridden with the
+/// `RUST_LOG` environment variable. ANSI color codes are disabled in the output.
+///
+/// # Panics
+///
+/// Panics if a global subscriber has already been set.
+///
+/// # Errors
+///
+/// Returns an error if the logger cannot be set up.
+///
+/// # Examples
+///
+/// ```no_run
+/// let _guard = setup_logger()?;
+/// tracing::info!(target: "CORE", "Application started");
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 pub fn setup_logger() -> Result<tracing_appender::non_blocking::WorkerGuard, Box<dyn Error>> {
     // Non-blocking file writer to app.log
     let file_appender = tracing_appender::rolling::never(".", "app.log");
