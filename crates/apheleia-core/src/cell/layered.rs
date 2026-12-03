@@ -2,13 +2,19 @@ use smallvec::SmallVec;
 
 use crate::cell::Cell;
 
+/// A stack of cells at different z-levels that share a single buffer position.
+///
+/// Each entry pairs a z-index with the [`Cell`] drawn at that level. Layers are
+/// composited in ascending z order when the stack is resolved with
+/// [`MultiLayerCellTrait::result`].
 pub type MultiLayerCell = SmallVec<[(i8, Cell); 2]>;
+
+/// Operations for adding, removing, and resolving layered cells.
 pub trait MultiLayerCellTrait {
     fn add_update_cell(&mut self, z: i8, cell: &Cell, ignore_char: bool);
     fn add_cell(&mut self, z: i8, cell: &Cell);
 
     fn clear_on_z(&mut self, z: i8);
-
     fn result(&mut self) -> Option<Cell>;
 }
 impl MultiLayerCellTrait for MultiLayerCell {
