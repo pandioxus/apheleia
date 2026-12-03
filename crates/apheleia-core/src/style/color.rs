@@ -1,3 +1,9 @@
+/// A terminal color, either a named color, an ANSI palette index, or an RGB value.
+///
+/// Named variants map to the standard 16-color palette, with `Dark*` variants
+/// being the darker counterparts of their bright forms. `Default` defers to the
+/// terminal's own foreground or background color. Use [`Color::Ansi`] to pick
+/// any of the 256 palette entries, and [`Color::RGB`] for 24-bit color.
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
 pub enum Color {
     Default,
@@ -26,10 +32,26 @@ pub enum Color {
     Grey,
     White,
 
+    /// An entry from the 256-color ANSI palette.
+    ///
+    /// Indices 0 through 15 are the standard colors, 16 through 231 form a
+    /// 6×6×6 color cube, and 232 through 255 are a grayscale ramp.
     Ansi(u8),
-    RGB { r: u8, g: u8, b: u8 },
+
+    /// A 24-bit RGB color with red, green, and blue components from 0 to 255.
+    RGB {
+        r: u8,
+        g: u8,
+        b: u8,
+    },
 }
 
+/// Composites an upper color over a lower color using standard alpha blending.
+///
+/// Both colors are given as `(r, g, b)` tuples with accompanying alpha values,
+/// where `0` is fully transparent and `255` is fully opaque. Returns the
+/// resulting `(r, g, b, a)` after blending, with each channel rounded to the
+/// nearest integer.
 pub fn standard_blend(
     lower_color: (u8, u8, u8),
     lower_alpha: u8,
@@ -54,11 +76,24 @@ pub fn standard_blend(
     )
 }
 
+/// Selects whether a color is applied to the foreground or the background.
+///
+/// Used by [`Color::to_rgba`] to resolve [`Color::Default`] to the matching
+/// default color for that role.
 pub enum ColorType {
     Fg,
     Bg,
 }
 impl Color {
+    /// Converts this color to its approximate `(r, g, b)` value.
+    ///
+    /// Named and ANSI colors are mapped to fixed RGB values that approximate a
+    /// typical terminal palette, since the actual values depend on the user's
+    /// terminal theme. [`Color::Default`] resolves to white for
+    /// [`ColorType::Fg`] and black for [`ColorType::Bg`].
+    ///
+    /// The `color_type` argument only affects [`Color::Default`]; all other
+    /// variants ignore it.
     pub fn to_rgba(&self, color_type: ColorType) -> (u8, u8, u8) {
         match self {
             Color::Default => match color_type {
