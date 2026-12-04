@@ -1,8 +1,8 @@
 use std::{fmt::Debug, mem::take};
 
 use crate::{
-    extension::traits::Extension, nodedata::definition::NodeData, types::NodeId, world::World,
-    commands::WorldCommand,
+    commands::WorldCommand, extension::traits::Extension, nodedata::definition::NodeData,
+    types::NodeId, world::World,
 };
 
 pub trait NodeSubCommand: Debug {
@@ -14,7 +14,6 @@ pub struct CreateNode {
     parent_id: NodeId,
     id: NodeId,
     sub_commands: Vec<Box<dyn NodeSubCommand>>,
-    child_commands: Option<Vec<Box<dyn WorldCommand>>>,
 }
 #[derive(Debug)]
 pub struct NodeSetData(pub NodeData);
@@ -26,13 +25,11 @@ impl CreateNode {
         parent_id: NodeId,
         id: NodeId,
         sub_commands: Vec<Box<dyn NodeSubCommand>>,
-        child_commands: Option<Vec<Box<dyn WorldCommand>>>,
     ) -> Box<Self> {
         Box::new(Self {
             parent_id,
             id,
             sub_commands,
-            child_commands,
         })
     }
 }
@@ -44,13 +41,6 @@ impl WorldCommand for CreateNode {
         }
 
         world.relate_node_with_parent(self.id, self.parent_id);
-
-        let Some(commands) = take(&mut self.child_commands) else {
-            return;
-        };
-        for command in commands {
-            command.execute(world);
-        }
     }
 }
 

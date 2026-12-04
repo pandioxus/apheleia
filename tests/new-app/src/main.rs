@@ -7,7 +7,7 @@ use apheleia_ecs::{
     query::Query,
     types::{NodeId, SystemStage},
 };
-use apheleia_types::size::Size;
+use apheleia_types::{point::Point, size::Size};
 
 fn render_test(query: Query<(NodeId, Canvas)>) {
     for (id, mut canvas) in query.iter() {
@@ -42,7 +42,16 @@ fn another_render_test(query: Query<(NodeId, Canvas)>) {
 
 fn main() -> io::Result<()> {
     Apheleia::new()
-        .create_child(|builder| builder.set_size(Size { w: 10, h: 10 }))
+        .create_child(|builder| {
+            builder
+                .set_position(Point { x: 10, y: 5 })
+                .set_size(Size { w: 10, h: 10 })
+                .create_child(|builder| {
+                    builder
+                        .set_position(Point { x: 5, y: 5 })
+                        .set_size(Size { w: 5, h: 5 })
+                })
+        })
         .add_system(SystemStage::Render, render_test)
         // .add_system(SystemStage::Render, another_render_test)
         .run()

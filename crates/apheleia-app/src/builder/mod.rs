@@ -19,7 +19,7 @@ pub struct NodeBuilder<'w> {
     parent_id: NodeId,
     nodedata: NodeData,
     node_subcommands: Vec<Box<dyn NodeSubCommand>>,
-    child_commands: Vec<Box<dyn WorldCommand>>,
+    commands: Vec<Box<dyn WorldCommand>>,
 }
 impl<'w> NodeBuilder<'w> {
     pub fn new(parent_id: NodeId, app: &'w mut Apheleia) -> NodeBuilder<'w> {
@@ -31,7 +31,7 @@ impl<'w> NodeBuilder<'w> {
             parent_id,
             nodedata: NodeData::new(Point::zero(), Size::zero()),
             node_subcommands: Default::default(),
-            child_commands: Default::default(),
+            commands: Default::default(),
         }
     }
 
@@ -52,21 +52,18 @@ impl<'w> NodeBuilder<'w> {
 
     pub fn create_child(mut self, f: impl FnOnce(NodeBuilder) -> NodeBuilder) -> Self {
         let builder = f(NodeBuilder::new(self.id, self.app));
-        self.child_commands.append(&mut builder.build());
+        self.commands.append(&mut builder.build());
         self
     }
 
     pub fn build(mut self) -> Vec<Box<dyn WorldCommand>> {
         self.node_subcommands.push(NodeSetData::new(self.nodedata));
 
-        vec![
-            CreateNode::new(
-                self.parent_id,
-                self.id,
-                self.node_subcommands,
-                Some(self.child_commands),
-            ),
+        let mut commands: Vec<Box<dyn WorldCommand>> = vec![
+            CreateNode::new(self.parent_id, self.id, self.node_subcommands),
             CalculateGlobalBoundsForNode::new(self.id),
-        ]
+        ];
+        commands.append(&mut self.commands);
+        commands
     }
 }

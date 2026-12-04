@@ -1,2 +1,1 @@
-pub mod extensions;
-pub mod widgets;
+pub mod label;
