@@ -1,6 +1,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use apheleia_core::{buffer::Buffer, cell::Cell, style::Style};
+use apheleia_types::size::Size;
 
 use crate::{nodedata::definition::NodeData, types::NodeId};
 
@@ -16,6 +17,15 @@ impl Canvas {
             nodedata,
             buffer,
         }
+    }
+
+    pub fn get_size(&self) -> Size<u16> {
+        self.nodedata
+            .get_global_bounds()
+            .as_ref()
+            .unwrap()
+            .get_size()
+            .clone()
     }
 
     pub fn write_text(&mut self, text: &str, position: (u16, u16), z: i8, style: Option<Style>) {
