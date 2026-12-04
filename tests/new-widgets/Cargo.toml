@@ -1,0 +1,11 @@
+[package]
+name = "new-widgets"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+apheleia-types.workspace = true
+apheleia-core.workspace = true
+apheleia-ecs.workspace = true
+apheleia-app.workspace = true
+apheleia-widgets.workspace = true

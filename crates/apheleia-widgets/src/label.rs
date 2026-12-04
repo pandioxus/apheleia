@@ -84,7 +84,8 @@ impl Widget for LabelWidget {
 }
 
 fn render_label_extensions(query: Query<(&LabelExtension, Canvas)>) {
-    for (ext, canvas) in query.iter() {
+    for (ext, mut canvas) in query.iter() {
+        let size = canvas.get_size();
         let mut position = Point::<u16>::zero();
 
         // position.x = match ext.horizontal_alignment {}
@@ -93,15 +94,15 @@ fn render_label_extensions(query: Query<(&LabelExtension, Canvas)>) {
         //
         position.x = match ext.horizontal_alignment {
             HorizontalAlignment::Left => 0,
-            HorizontalAlignment::Center => (canvas.size.x / 2) - (ext.text.len() / 2) as u32,
-            HorizontalAlignment::Right => canvas.size.x - ext.text.len() as u32,
+            HorizontalAlignment::Center => (size.w / 2) - (ext.text.len() / 2) as u16,
+            HorizontalAlignment::Right => size.w - ext.text.len() as u16,
         };
         position.y = match ext.vertical_alignment {
             VerticalAlignment::Top => 0,
-            VerticalAlignment::Center => canvas.size.y / 2,
-            VerticalAlignment::Bottom => canvas.size.y - 1,
+            VerticalAlignment::Center => size.h / 2,
+            VerticalAlignment::Bottom => size.h - 1,
         };
-        //
-        //         canvas.write_rich_string(position, &ext.text);
+
+        canvas.write_text(&ext.text, (position.x, position.y), 0, Some(ext.style));
     }
 }

@@ -462,6 +462,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "new-widgets"
+version = "0.1.0"
+dependencies = [
+ "apheleia-app",
+ "apheleia-core",
+ "apheleia-ecs",
+ "apheleia-types",
+ "apheleia-widgets",
+]
+
+[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
