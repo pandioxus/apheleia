@@ -26,7 +26,7 @@ pub fn render_background_extensions(query: Query<(&BackgroundExtension, Canvas)>
         let size = canvas.get_size();
         let z = 0;
 
-        let text = " ".to_string().repeat(size.w as usize);
+        let text = '\0'.to_string().repeat(size.w as usize);
         for y in 0..size.h {
             canvas.write_text(
                 &text,
