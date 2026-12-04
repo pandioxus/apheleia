@@ -62,8 +62,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn get_mut(&mut self, position: (u16, u16)) -> &mut (Cell, LayeredCells) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         &mut self.cells[(position.1 * self.size.0 + position.0) as usize]
     }
@@ -78,8 +88,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn get_cell(&self, position: (u16, u16)) -> &Cell {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         &self.cells[(position.1 * self.size.0 + position.0) as usize].0
     }
@@ -90,8 +110,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn get_layered_cells(&self, position: (u16, u16)) -> &LayeredCells {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         &self.cells[(position.1 * self.size.0 + position.0) as usize].1
     }
@@ -105,8 +135,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn composite_cell(&mut self, cell: Cell, position: (u16, u16)) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         self.cells[(position.1 * self.size.0 + position.0) as usize].0 = cell;
     }
@@ -122,8 +162,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn upsert_at(&mut self, cell: &Cell, position: (u16, u16), z: i8) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         self.cells
             .get_mut((position.1 * self.size.0 + position.0) as usize)
@@ -143,8 +193,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn insert_at(&mut self, cell: Cell, position: (u16, u16), z: i8) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         self.cells
             .get_mut((position.1 * self.size.0 + position.0) as usize)
@@ -165,10 +225,30 @@ impl Buffer {
     /// Panics if `position` is outside the buffer, or if the rectangle extends
     /// past the buffer's right or bottom edge.
     pub fn clear_rect(&mut self, position: (u16, u16), size: (u16, u16)) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
-        assert!(position.0 + size.0 <= self.size.0);
-        assert!(position.1 + size.1 <= self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
+        assert!(
+            position.0 + size.0 <= self.size.0,
+            "rect right edge {} exceeds buffer width {}",
+            position.0 + size.0,
+            self.size.0
+        );
+        assert!(
+            position.1 + size.1 <= self.size.1,
+            "rect bottom edge {} exceeds buffer height {}",
+            position.1 + size.1,
+            self.size.1
+        );
 
         for y in (position.1)..(position.1 + size.1) {
             for x in (position.0)..(position.0 + size.0) {
@@ -189,10 +269,30 @@ impl Buffer {
     /// Panics if `position` is outside the buffer, or if the rectangle extends
     /// past the buffer's right or bottom edge.
     pub fn clear_rect_at_z(&mut self, position: (u16, u16), z: i8, size: (u16, u16)) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
-        assert!(position.0 + size.0 <= self.size.0);
-        assert!(position.1 + size.1 <= self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
+        assert!(
+            position.0 + size.0 <= self.size.0,
+            "rect right edge {} exceeds buffer width {}",
+            position.0 + size.0,
+            self.size.0
+        );
+        assert!(
+            position.1 + size.1 <= self.size.1,
+            "rect bottom edge {} exceeds buffer height {}",
+            position.1 + size.1,
+            self.size.1
+        );
 
         for y in (position.1)..(position.1 + size.1) {
             for x in (position.0)..(position.0 + size.0) {
@@ -210,8 +310,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn clear_cell(&mut self, position: (u16, u16)) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         self.cells[(position.1 * self.size.0 + position.0) as usize]
             .1
@@ -227,8 +337,18 @@ impl Buffer {
     ///
     /// Panics if `position` is outside the buffer's bounds.
     pub fn clear_cell_at_z(&mut self, position: (u16, u16), z: i8) {
-        assert!(position.0 < self.size.0);
-        assert!(position.1 < self.size.1);
+        assert!(
+            position.0 < self.size.0,
+            "x position {} is out of bounds for buffer width {}",
+            position.0,
+            self.size.0
+        );
+        assert!(
+            position.1 < self.size.1,
+            "y position {} is out of bounds for buffer height {}",
+            position.1,
+            self.size.1
+        );
 
         self.cells[(position.1 * self.size.0 + position.0) as usize]
             .1
