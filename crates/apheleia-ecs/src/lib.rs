@@ -13,7 +13,7 @@ pub mod world;
 pub mod types {
     pub type NodeId = u16;
 
-    #[derive(PartialEq, Eq)]
+    #[derive(PartialEq, Eq, Debug)]
     pub enum SystemStage {
         Event = 0,
 
