@@ -53,6 +53,6 @@ fn main() -> io::Result<()> {
                 })
         })
         .add_system(SystemStage::Render, render_test)
-        // .add_system(SystemStage::Render, another_render_test)
+        .add_system(SystemStage::Render, another_render_test)
         .run()
 }
