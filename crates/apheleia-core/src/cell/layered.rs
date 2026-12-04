@@ -2,59 +2,62 @@ use smallvec::SmallVec;
 
 use crate::cell::Cell;
 
-/// A stack of cells at different z-levels that share a single buffer position.
+/// A stack of cells, each paired with a z-index, used to composite multiple
+/// layers into a single visible cell.
 ///
-/// Each entry pairs a z-index with the [`Cell`] drawn at that level. Layers are
-/// composited in ascending z order when the stack is resolved with
-/// [`LayeredCellsTrait::composite`].
+/// Backed by a `SmallVec` that stores up to two entries inline before
+/// allocating on the heap, since most cells have only one or two layers.
 pub type LayeredCells = SmallVec<[(i8, Cell); 2]>;
 
-/// Operations for adding, removing, and compositing layered cells.
+/// Operations for managing and compositing the layers of a [`LayeredCells`] stack.
+///
+/// Each layer is identified by its `z` index.
 pub trait LayeredCellsTrait {
-    /// Blends `cell` into the layer at `z`, or adds it as a new layer if none exists.
+    /// Blends `cell` into the layer at height `z`, creating that layer if it
+    /// does not yet exist.
     ///
-    /// If a layer already exists at `z`, `cell` is merged into it using
-    /// [`Cell::blend`], with `ignore_char` controlling whether the character is
-    /// replaced. Otherwise, `cell` is pushed as a new layer.
-    fn upsert_cell(&mut self, cell: &Cell, z: i8, ignore_char: bool);
+    /// If a layer at `z` already exists, `cell` is composited onto it using
+    /// [`Cell::blend`]. Otherwise a clone of `cell` is pushed as a new layer
+    /// at `z`.
+    ///
+    /// Characters of `'\0'` in `cell` are treated as transparent, so they
+    /// leave the existing character of the layer unchanged.
+    fn upsert_cell(&mut self, cell: &Cell, z: i8);
 
-    /// Sets the layer at `z` to `cell`, replacing any existing layer at that z-index.
+    /// Places `cell` into the layer at height `z`, replacing any existing
+    /// layer at that height.
     ///
-    /// If no layer exists at `z`, `cell` is pushed as a new layer.
+    /// Unlike [`upsert_cell`](LayeredCellsTrait::upsert_cell), this does not
+    /// blend. If no layer exists at `z`, `cell` is pushed as a new layer.
     fn insert_cell(&mut self, cell: Cell, z: i8);
 
-    /// Removes the layer at `z`, if one exists.
+    /// Removes the layer at height `z`, if one exists.
     ///
-    /// The removal does not preserve the order of the remaining layers, since
-    /// they are re-sorted whenever the stack is composited.
+    /// The removal uses `swap_remove`, so the order of the remaining layers
+    /// may change. This is a no-op if no layer exists at `z`.
     fn remove_at_z(&mut self, z: i8);
 
-    /// Sorts the layers by z-index and composites them into a single cell.
+    /// Flattens all layers into a single cell by sorting them by `z` and
+    /// blending each layer, from lowest to highest, onto the bottom layer.
     ///
-    /// The lowest layer serves as the base, and each higher layer is blended onto
-    /// it with [`Cell::blend`]. Returns `None` if the stack has no layers.
+    /// The stack is sorted in place as a side effect. Returns `None` if the
+    /// stack is empty. Otherwise returns the composited cell. If the
+    /// composited character is still `'\0'` after blending, it is replaced
+    /// with a space `' '` so the result is always a visible character.
     fn composite(&mut self) -> Option<Cell>;
 }
 
 impl LayeredCellsTrait for LayeredCells {
-    /// Blends `cell` into the layer at `z`, or adds it as a new layer if none exists.
-    ///
-    /// If a layer already exists at `z`, `cell` is merged into it using
-    /// [`Cell::blend`], with `ignore_char` controlling whether the character is
-    /// replaced. Otherwise, `cell` is pushed as a new layer.
-    fn upsert_cell(&mut self, cell: &Cell, z: i8, ignore_char: bool) {
+    fn upsert_cell(&mut self, cell: &Cell, z: i8) {
         let c_cell = self.iter_mut().find(|(cell_z, _)| *cell_z == z);
         if let Some((_, c)) = c_cell {
-            c.blend(cell, ignore_char);
+            c.blend(cell);
             return;
         }
 
         self.push((z, cell.clone()));
     }
 
-    /// Sets the layer at `z` to `cell`, replacing any existing layer at that z-index.
-    ///
-    /// If no layer exists at `z`, `cell` is pushed as a new layer.
     fn insert_cell(&mut self, cell: Cell, z: i8) {
         let c_cell = self.iter_mut().find(|(cell_z, _)| *cell_z == z);
         if let Some((_, c)) = c_cell {
@@ -65,26 +68,22 @@ impl LayeredCellsTrait for LayeredCells {
         self.push((z, cell));
     }
 
-    /// Removes the layer at `z`, if one exists.
-    ///
-    /// The removal does not preserve the order of the remaining layers, since
-    /// they are re-sorted whenever the stack is composited.
     fn remove_at_z(&mut self, z: i8) {
         if let Some(index) = self.iter().position(|(cell_z, _)| *cell_z == z) {
             self.swap_remove(index);
         }
     }
 
-    /// Sorts the layers by z-index and composites them into a single cell.
-    ///
-    /// The lowest layer serves as the base, and each higher layer is blended onto
-    /// it with [`Cell::blend`]. Returns `None` if the stack has no layers.
     fn composite(&mut self) -> Option<Cell> {
         self.sort_by_key(|(z, _)| *z);
 
         let (_, mut result_cell) = self.first().cloned()?;
         for (_, cell) in &self[1..] {
-            result_cell.blend(cell, false);
+            result_cell.blend(cell);
+        }
+
+        if result_cell.c == '\0' {
+            result_cell.c = ' ';
         }
         Some(result_cell)
     }

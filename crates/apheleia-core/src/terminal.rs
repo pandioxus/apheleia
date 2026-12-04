@@ -27,40 +27,51 @@ use crate::{
 
 static mut QUEUE_COUNT: u32 = 0;
 
-/// The color depth the terminal supports.
+/// The color depth a terminal is believed to support.
+///
+/// Values are ordered from least to most capable: monochrome offers no
+/// color, ANSI offers the 16 standard colors, high color offers the 256-color
+/// palette, and true color offers 24-bit RGB.
 #[derive(Debug)]
 pub enum ColorSpace {
+    /// No color support. Only plain text and attributes are available.
     Monochrome,
+    /// The 16 standard ANSI colors.
     Ansi,
+    /// The 256-color ANSI palette.
     HighColor,
+    /// 24-bit RGB color.
     TrueColor,
 }
 
-/// The capability of what the current terminal is able to display.
+/// A summary of what the current terminal is able to display.
+///
+/// Built once by [`Terminal::new`] from environment variables, so it reflects
+/// the environment's guess rather than a query of the terminal itself.
 #[derive(Debug)]
 pub struct TerminalCapabilities {
-    /// The color depth the terminal supports.
+    /// The color depth the terminal is expected to support.
     pub color_space: ColorSpace,
 }
 
-/// A handle to the terminal used for drawing frames and reading input events.
-///
-/// `Terminal` owns the output stream and the detected [`TerminalCapabilities`].
-/// Create one with [`Terminal::new`], call [`Terminal::init`] before drawing,
-/// and use [`Terminal::render_update`] or [`Terminal::render_clear`] to write a
+/// A handle to the terminal, used to set it up, read input, and render a
 /// [`Buffer`] to the screen.
+///
+/// Output is written to standard output through crossterm. Rendering is
+/// incremental: [`Terminal::render_update`] only redraws positions recorded as
+/// dirty in the buffer, while [`Terminal::render_clear`] redraws the whole
+/// buffer after clearing the screen.
 pub struct Terminal {
     // TODO: Temporary, eventually abstract this into the backend
+    /// The handle used for all terminal output.
     stdout: Stdout,
-
-    /// The color and feature support detected for this terminal.
+    /// The color and feature support detected when the terminal was created.
     pub capabilities: TerminalCapabilities,
 }
+
 impl Terminal {
-    /// Creates a new `Terminal` attached to standard output.
-    ///
-    /// This detects the terminal's capabilities but does not change terminal
-    /// state. Call [`Terminal::init`] to prepare the terminal for rendering.
+    /// Creates a new terminal handle and detects its capabilities from the
+    /// environment.
     #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
         Self {
@@ -73,7 +84,8 @@ impl Terminal {
     ///
     /// # Errors
     ///
-    /// Returns an error if the terminal command cannot be written to standard output.
+    /// Returns an error if the cursor command cannot be written to standard
+    /// output.
     pub fn init(&mut self) -> io::Result<()> {
         execute!(self.stdout, cursor::Hide)?;
         // TODO: Use alternate screen
@@ -81,7 +93,7 @@ impl Terminal {
         Ok(())
     }
 
-    /// Returns the current terminal size as `(columns, rows)`.
+    /// Returns the current terminal size as `(width, height)` in cells.
     ///
     /// # Errors
     ///
@@ -90,11 +102,15 @@ impl Terminal {
         crossterm::terminal::size()
     }
 
-    /// Starts a background thread that forwards terminal input and timing events.
+    /// Starts a background thread that forwards terminal input and periodic
+    /// ticks over a channel.
     ///
-    /// The returned receiver yields [`CrosstermEvent::Event`] for each input
-    /// event, and [`CrosstermEvent::Tick`] roughly every 16 milliseconds when no
-    /// input arrives. The thread exits once the receiver is dropped.
+    /// The thread polls for input every 16 milliseconds. Each input event is
+    /// sent as [`CrosstermEvent::Event`]. If no event arrives within the poll
+    /// window, a [`CrosstermEvent::Tick`] is sent instead, so the receiver
+    /// gets a steady heartbeat even when the user is idle.
+    ///
+    /// The thread exits once the returned receiver is dropped.
     pub fn events(&mut self) -> mpsc::Receiver<CrosstermEvent> {
         let (tx, rx) = mpsc::channel::<CrosstermEvent>();
         let tick_rate = Duration::from_millis(16);
@@ -116,16 +132,24 @@ impl Terminal {
         rx
     }
 
-    /// Draws only the cells that changed since the last render.
+    /// Redraws only the positions that were marked dirty since the last update.
     ///
-    /// Changed cells are sorted by position, adjacent cells with the same style
-    /// are batched into a single write, and the buffer's changed-cell list is
-    /// consumed. Cells whose result has a background alpha of zero, or which have
-    /// no result, are drawn as spaces. The output is flushed before returning.
+    /// The dirty list is taken from `buffer`, sorted in row-major order, and
+    /// deduplicated. Each dirty position is composited from its layer stack.
+    /// Adjacent positions with the same style are grouped into one batch so
+    /// they are written with a single cursor move.
+    ///
+    /// Composited cells with a background alpha of `0` are drawn as spaces
+    /// with the default style, and positions with no layers are cleared the
+    /// same way. The composited result is written back into the buffer's base
+    /// cell so later updates can compare against it.
+    ///
+    /// The output is flushed once at the end.
     ///
     /// # Errors
     ///
-    /// Returns an error if writing to or flushing standard output fails.
+    /// Returns an error if any command cannot be written to standard output
+    /// or the final flush fails.
     pub fn render_update(&mut self, buffer: &mut Buffer) -> io::Result<()> {
         info!(target: "CORE", "RENDER UPDATE - Started");
 
@@ -224,16 +248,20 @@ impl Terminal {
         Ok(())
     }
 
-    /// Clears the screen and redraws every cell in the buffer.
+    /// Clears the screen and redraws every position in the buffer.
     ///
-    /// Unlike [`Terminal::render_update`], this redraws the full buffer rather
-    /// than only changed cells. Each cell's resolved result is copied into the
-    /// buffer, and the buffer's changed-cell tracking is reset afterward.
+    /// Each row is composited from its layer stack and written in batches of
+    /// matching style. Composited cells with a background alpha of `0`, and
+    /// positions with no layers, are skipped rather than drawn. Each composited
+    /// result is written back into the buffer's base cell, and the dirty list
+    /// is cleared at the end since every position has just been drawn.
+    ///
+    /// The output is flushed once at the end.
     ///
     /// # Errors
     ///
-    /// Returns an error if clearing the screen, writing output, or flushing
-    /// standard output fails.
+    /// Returns an error if the screen cannot be cleared, any command cannot be
+    /// written to standard output, or the final flush fails.
     pub fn render_clear(&mut self, buffer: &mut Buffer) -> io::Result<()> {
         info!(target: "CORE", "RENDER CLEAR - Started");
 
@@ -297,6 +325,18 @@ impl Terminal {
     }
 }
 
+/// Queues a run of text at `position` with the given style, without flushing.
+///
+/// The text is written with the style's modifiers, foreground, and background
+/// applied. Empty text is a no-op, so callers can flush a batch without
+/// checking it first.
+///
+/// Every call is also logged and counted in the `QUEUE_COUNT` static, which
+/// the render methods report at the end of each pass.
+///
+/// # Errors
+///
+/// Returns an error if any queued command cannot be written to `stdout`.
 fn queue_batch(
     stdout: &mut Stdout,
     text: &str,
@@ -396,6 +436,15 @@ fn queue_batch(
     Ok(())
 }
 
+/// Detects the terminal's color support from environment variables.
+///
+/// `TERM` sets the base color space: `vt100` and `dumb` map to monochrome,
+/// `xterm` to ANSI, and `xterm-256color` or `screen-256color` to high color.
+/// Any other value, or no `TERM` at all, leaves the color space as monochrome.
+/// `COLORTERM=truecolor` then upgrades the result to true color, regardless of
+/// `TERM`.
+///
+/// The detected capabilities are logged at info level before being returned.
 fn get_capabilites() -> TerminalCapabilities {
     let mut color_space: ColorSpace = ColorSpace::Monochrome;
     if let Ok(value) = env::var("TERM") {
