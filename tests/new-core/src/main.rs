@@ -20,50 +20,25 @@ fn main() -> io::Result<()> {
 
     term.render_clear(&mut buffer)?;
 
-    buffer.write(
-        "HELLO WORLD",
+    buffer.upsert_at(
+        &apheleia_core::cell::Cell {
+            c: 'H',
+            style: Style::default(),
+        },
         (0, 0),
         0,
-        Some(Style {
-            fg: apheleia_core::style::color::Color::RGB {
-                r: 128,
-                g: 97,
-                b: 46,
-            },
-            bg: apheleia_core::style::color::Color::Default,
-            bg_alpha: 150,
-            modifiers: Modifiers::BOLD | Modifiers::ITALIC,
-        }),
     );
-    buffer.write(
-        "    ",
-        (0, 0),
-        1,
-        Some(Style {
-            fg: apheleia_core::style::color::Color::Default,
-            bg: apheleia_core::style::color::Color::RGB {
-                r: 0,
-                g: 126,
-                b: 126,
+    buffer.upsert_at(
+        &apheleia_core::cell::Cell {
+            c: '\0',
+            style: Style {
+                bg: apheleia_core::style::color::Color::Cyan,
+                bg_alpha: 150,
+                ..Default::default()
             },
-            bg_alpha: 150,
-            modifiers: Modifiers::BOLD | Modifiers::ITALIC,
-        }),
-    );
-    buffer.write(
-        " ",
+        },
         (0, 0),
-        2,
-        Some(Style {
-            fg: apheleia_core::style::color::Color::Default,
-            bg: apheleia_core::style::color::Color::RGB {
-                r: 255,
-                g: 255,
-                b: 255,
-            },
-            bg_alpha: 50,
-            modifiers: Modifiers::BOLD | Modifiers::ITALIC,
-        }),
+        0,
     );
 
     term.render_update(&mut buffer)?;
