@@ -1,57 +1,84 @@
-/// A terminal color, either a named color, an ANSI palette index, or an RGB value.
+/// A terminal color.
 ///
-/// Named variants map to the standard 16-color palette, with `Dark*` variants
-/// being the darker counterparts of their bright forms. `Default` defers to the
-/// terminal's own foreground or background color. Use [`Color::Ansi`] to pick
-/// any of the 256 palette entries, and [`Color::RGB`] for 24-bit color.
+/// Variants cover the named colors from the standard 16-color palette, an
+/// indexed ANSI color, and a 24-bit RGB color. `Default` means "use the
+/// terminal's own default foreground or background" and has no fixed RGB
+/// value until it is resolved with [`Color::to_rgba`].
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
 pub enum Color {
+    /// The terminal's default foreground or background color.
     Default,
 
+    /// Pure black (ANSI 0).
     Black,
+    /// Dark grey, also known as bright black (ANSI 8).
     DarkGrey,
 
+    /// Dark red (ANSI 1).
     DarkRed,
+    /// Bright red (ANSI 9).
     Red,
 
+    /// Dark green (ANSI 2).
     DarkGreen,
+    /// Bright green (ANSI 10).
     Green,
 
+    /// Dark yellow, often rendered as brown (ANSI 3).
     DarkYellow,
+    /// Bright yellow (ANSI 11).
     Yellow,
 
+    /// Dark blue (ANSI 4).
     DarkBlue,
+    /// Bright blue (ANSI 12).
     Blue,
 
+    /// Dark magenta (ANSI 5).
     DarkMagenta,
+    /// Bright magenta (ANSI 13).
     Magenta,
 
+    /// Dark cyan (ANSI 6).
     DarkCyan,
+    /// Bright cyan (ANSI 14).
     Cyan,
 
+    /// Light grey, also known as white in the dim sense (ANSI 7).
     Grey,
+    /// Bright white (ANSI 15).
     White,
 
-    /// An entry from the 256-color ANSI palette.
+    /// An indexed color from the 256-color ANSI palette.
     ///
-    /// Indices 0 through 15 are the standard colors, 16 through 231 form a
-    /// 6×6×6 color cube, and 232 through 255 are a grayscale ramp.
+    /// Indices 0–15 are the standard and bright colors, 16–231 form a
+    /// 6×6×6 color cube, and 232–255 form a grayscale ramp.
     Ansi(u8),
 
-    /// A 24-bit RGB color with red, green, and blue components from 0 to 255.
+    /// A 24-bit true color with explicit red, green, and blue components.
     RGB {
+        /// Red component, from 0 to 255.
         r: u8,
+        /// Green component, from 0 to 255.
         g: u8,
+        /// Blue component, from 0 to 255.
         b: u8,
     },
 }
 
-/// Composites an upper color over a lower color using standard alpha blending.
+/// Alpha-composites an upper color over a lower color using the standard
+/// "over" operator.
 ///
-/// Both colors are given as `(r, g, b)` tuples with accompanying alpha values,
-/// where `0` is fully transparent and `255` is fully opaque. Returns the
-/// resulting `(r, g, b, a)` after blending, with each channel rounded to the
-/// nearest integer.
+/// Each color is given as an `(r, g, b)` triple paired with an alpha value
+/// in the range `0..=255`, where `0` is fully transparent and `255` is fully
+/// opaque. The result is returned as `(r, g, b, a)`, with the blended color
+/// channels and the combined alpha.
+///
+/// The combined alpha is `upper_alpha + lower_alpha * (1 - upper_alpha)`,
+/// computed on the normalized `0.0..=1.0` scale. Each color channel is then
+/// weighted by its contribution to that alpha. If the combined alpha is zero,
+/// the color channels are divided by zero and will be `NaN`, which the
+/// `as u8` cast turns into `0`.
 pub fn standard_blend(
     lower_color: (u8, u8, u8),
     lower_alpha: u8,
@@ -76,24 +103,25 @@ pub fn standard_blend(
     )
 }
 
-/// Selects whether a color is applied to the foreground or the background.
-///
-/// Used by [`Color::to_rgba`] to resolve [`Color::Default`] to the matching
-/// default color for that role.
+/// Selects which role a color plays, which determines the fallback RGB
+/// value for [`Color::Default`].
 pub enum ColorType {
+    /// Foreground text color.
     Fg,
+    /// Background color.
     Bg,
 }
+
 impl Color {
-    /// Converts this color to its approximate `(r, g, b)` value.
+    /// Converts this color to an `(r, g, b)` triple.
     ///
-    /// Named and ANSI colors are mapped to fixed RGB values that approximate a
-    /// typical terminal palette, since the actual values depend on the user's
-    /// terminal theme. [`Color::Default`] resolves to white for
-    /// [`ColorType::Fg`] and black for [`ColorType::Bg`].
+    /// Named and ANSI colors map to fixed values. `Color::Default` maps to
+    /// white for [`ColorType::Fg`] and black for [`ColorType::Bg`], so the
+    /// result depends on which role the color is used for. `Color::RGB`
+    /// returns its components unchanged.
     ///
-    /// The `color_type` argument only affects [`Color::Default`]; all other
-    /// variants ignore it.
+    /// For `Color::Ansi`, indices outside `0..=255` cannot occur because the
+    /// field is a `u8`, so the match is exhaustive.
     pub fn to_rgba(&self, color_type: ColorType) -> (u8, u8, u8) {
         match self {
             Color::Default => match color_type {
