@@ -1,7 +1,10 @@
 use apheleia_app::widget::Widget;
 use apheleia_core::style::Style;
 use apheleia_ecs::{
-    canvas::Canvas, commands::node::NodeAddExtension, extension::traits::Extension, query::Query,
+    canvas::Canvas,
+    commands::{extension::AddExtension, node::NodeAddExtension},
+    extension::traits::Extension,
+    query::Query,
 };
 
 #[derive(Default, Debug)]
@@ -61,11 +64,15 @@ impl LabelWidget {
     ) -> Self {
         self.label_ext.horizontal_alignment = horizontal;
         self.label_ext.vertical_alignment = vertical;
+        self
     }
 }
 impl Widget for LabelWidget {
-    fn build_commands(self) -> Vec<Box<dyn apheleia_ecs::commands::WorldCommand>> {
-        vec![NodeAddExtension::new(self.label_ext)]
+    fn build_commands(
+        self,
+        id: apheleia_ecs::types::NodeId,
+    ) -> Vec<Box<dyn apheleia_ecs::commands::WorldCommand>> {
+        vec![AddExtension::new(id, self.label_ext)]
     }
 }
 
