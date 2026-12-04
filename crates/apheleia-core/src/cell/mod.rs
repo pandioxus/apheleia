@@ -5,22 +5,21 @@ use crate::style::{
 
 pub(crate) mod layered;
 
-/// A single character position in a terminal buffer, paired with its style.
+/// A single terminal cell, consisting of a character and its styling.
 ///
-/// Cells are stacked and composited when a buffer is rendered, so a cell with a
-/// transparent background (`style.bg_alpha == 0`) lets the cells beneath it show
-/// through.
+/// Cells are the basic unit of a terminal buffer. Each cell holds one
+/// character along with the foreground, background, and modifier
+/// attributes used to render it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Cell {
     /// The character displayed in this cell.
     pub c: char,
-
-    /// The colors and modifiers applied to this cell.
+    /// The visual style (colors, alpha, and modifiers) applied to this cell.
     pub style: Style,
 }
 
 impl Default for Cell {
-    /// Returns an empty cell containing a null character with the default style.
+    /// Creates an empty cell with the default character and default style.
     fn default() -> Self {
         Self {
             c: Default::default(),
@@ -28,19 +27,31 @@ impl Default for Cell {
         }
     }
 }
+
 impl Cell {
-    /// Composites `upper_cell` onto this cell in place.
+    /// Composites `upper_cell` onto this cell, as if `upper_cell` were drawn
+    /// on top of `self`.
     ///
-    /// If this cell's background is fully transparent, it is replaced entirely by
-    /// `upper_cell`. If `upper_cell`'s background is fully transparent, this cell
-    /// is left unchanged. Otherwise, the upper cell's modifiers and foreground are
-    /// applied, and its background is blended over this cell's background. The
-    /// blend uses [`standard_blend`] when both backgrounds are set to a concrete
-    /// color, and keeps whichever background is set when the other is
-    /// [`Color::Default`].
+    /// The behavior is as follows:
     ///
-    /// When `ignore_char` is `true`, the character is replaced with the upper
-    /// cell's character. When it is `false`, this cell keeps its own character.
+    /// - If this cell's background is fully transparent (`bg_alpha == 0`),
+    ///   it is replaced entirely by a copy of `upper_cell`.
+    /// - If `upper_cell`'s background is fully transparent, it contributes
+    ///   nothing and this cell is left unchanged.
+    /// - Otherwise, the two cells are merged:
+    ///   - The character is taken from `upper_cell`, unless `ignore_char` is
+    ///     `true`, in which case this cell's character is kept.
+    ///   - The modifiers and foreground color are taken from `upper_cell`.
+    ///   - The background color is blended. If either background is
+    ///     `Color::Default`, the non-default one is used as-is. If both are
+    ///     explicit colors, they are alpha-blended using `standard_blend`
+    ///     and the resulting alpha is stored in `bg_alpha`.
+    ///
+    /// # Parameters
+    ///
+    /// - `upper_cell`: The cell being drawn on top of this one.
+    /// - `ignore_char`: If `true`, this cell's character is preserved rather
+    ///   than being replaced by `upper_cell`'s character.
     pub fn blend(&mut self, upper_cell: &Cell, ignore_char: bool) {
         if self.style.bg_alpha == 0 {
             *self = upper_cell.clone();
@@ -51,7 +62,7 @@ impl Cell {
             return;
         }
 
-        if ignore_char {
+        if !ignore_char {
             self.c = upper_cell.c;
         }
         self.style.modifiers = upper_cell.style.modifiers;
