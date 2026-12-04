@@ -63,13 +63,15 @@ impl ExtensionStore {
     }
 
     pub fn add_extension<T: Extension>(&mut self, node_id: NodeId, extension: T) {
-        let pool = self
-            .pools
-            .get_mut(&T::id())
-            .expect("ERROR AT ADDING EXTENSION. EXTENSION WASN'T REGISTERED")
-            .downcast_mut::<ExtensionPool<T>>()
-            .unwrap();
+        if let Some(pool) = self.pools.get_mut(&T::id()) {
+            pool.downcast_mut::<ExtensionPool<T>>()
+                .unwrap()
+                .insert(node_id, extension);
+            return;
+        }
+        let mut pool = ExtensionPool::<T>::default();
         pool.insert(node_id, extension);
+        self.pools.insert(T::id(), Box::new(pool));
     }
 
     pub fn get_nodes_with_extension<T: Extension>(&self) -> &Vec<u16> {
@@ -86,7 +88,7 @@ impl ExtensionStore {
         let pool = self
             .pools
             .get(&T::id())
-            .expect("ERROR AT ADDING EXTENSION. EXTENSION WASN'T REGISTERED")
+            .expect("ERROR AT GETTING EXTENSION. EXTENSION WASN'T REGISTERED")
             .downcast_ref::<ExtensionPool<T>>()
             .unwrap();
         pool.get(node_id)
@@ -95,7 +97,7 @@ impl ExtensionStore {
         let pool = self
             .pools
             .get_mut(&T::id())
-            .expect("ERROR AT ADDING EXTENSION. EXTENSION WASN'T REGISTERED")
+            .expect("ERROR AT GETTING EXTENSION. EXTENSION WASN'T REGISTERED")
             .downcast_mut::<ExtensionPool<T>>()
             .unwrap();
         pool.get_mut(node_id)
@@ -105,7 +107,7 @@ impl ExtensionStore {
         let pool = self
             .pools
             .get_mut(&T::id())
-            .expect("ERROR AT ADDING EXTENSION. EXTENSION WASN'T REGISTERED")
+            .expect("ERROR AT REMOVING EXTENSION. EXTENSION WASN'T REGISTERED")
             .downcast_mut::<ExtensionPool<T>>()
             .unwrap();
         pool.remove(node_id);
