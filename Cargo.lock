@@ -110,6 +110,7 @@ dependencies = [
  "apheleia-app",
  "apheleia-core",
  "apheleia-ecs",
+ "apheleia-types",
  "chrono",
 ]
 
