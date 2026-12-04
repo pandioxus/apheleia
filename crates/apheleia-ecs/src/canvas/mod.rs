@@ -33,8 +33,6 @@ impl Canvas {
         let bounds_position = bounds.get_position();
         let size = bounds.get_size();
 
-        let ignore_char = text.trim().len() == 0;
-
         let mut offset_y = 0u16;
         let mut offset_x = 0u16;
         for c in text.chars() {
@@ -60,7 +58,6 @@ impl Canvas {
                     bounds_position.y + position.1 + offset_y,
                 ),
                 z,
-                ignore_char,
             );
 
             offset_x += 1;

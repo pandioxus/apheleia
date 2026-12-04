@@ -22,28 +22,23 @@ fn main() -> io::Result<()> {
 
     buffer.upsert_at(
         &apheleia_core::cell::Cell {
-            c: ' ',
-            style: Style {
-                bg: apheleia_core::style::color::Color::Blue,
-                bg_alpha: 255,
-                ..Default::default()
-            },
+            c: 'H',
+            style: Style::default(),
         },
         (0, 0),
         0,
-        false,
     );
-
     buffer.upsert_at(
         &apheleia_core::cell::Cell {
-            c: 'A',
+            c: '\0',
             style: Style {
+                bg: apheleia_core::style::color::Color::Cyan,
+                bg_alpha: 150,
                 ..Default::default()
             },
         },
         (0, 0),
         0,
-        true,
     );
 
     // buffer.write(
