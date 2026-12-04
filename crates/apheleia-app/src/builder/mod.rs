@@ -10,7 +10,7 @@ use apheleia_ecs::{
 };
 use apheleia_types::{point::Point, size::Size};
 
-use crate::app::Apheleia;
+use crate::{app::Apheleia, widget::Widget};
 
 pub struct NodeBuilder<'w> {
     app: &'w mut Apheleia,
@@ -53,6 +53,11 @@ impl<'w> NodeBuilder<'w> {
     pub fn create_child(mut self, f: impl FnOnce(NodeBuilder) -> NodeBuilder) -> Self {
         let builder = f(NodeBuilder::new(self.id, self.app));
         self.commands.append(&mut builder.build());
+        self
+    }
+
+    pub fn widget(mut self, widget: impl Widget) -> Self {
+        self.commands.append(&mut widget.build_commands(self.id));
         self
     }
 
