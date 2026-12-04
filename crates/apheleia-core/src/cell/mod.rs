@@ -10,19 +10,26 @@ pub(crate) mod layered;
 /// Cells are the basic unit of a terminal buffer. Each cell holds one
 /// character along with the foreground, background, and modifier
 /// attributes used to render it.
+///
+/// The null character `'\0'` is treated as transparent: when a cell is
+/// blended on top of another, a `'\0'` character leaves the underlying
+/// character unchanged.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Cell {
-    /// The character displayed in this cell.
+    /// The character displayed in this cell. A value of `'\0'` means the
+    /// cell has no character of its own and is transparent with respect to
+    /// the character when blended.
     pub c: char,
     /// The visual style (colors, alpha, and modifiers) applied to this cell.
     pub style: Style,
 }
 
 impl Default for Cell {
-    /// Creates an empty cell with the default character and default style.
+    /// Creates an empty cell with the null character `'\0'` and the default
+    /// style.
     fn default() -> Self {
         Self {
-            c: Default::default(),
+            c: '\0',
             style: Default::default(),
         }
     }
@@ -39,8 +46,8 @@ impl Cell {
     /// - If `upper_cell`'s background is fully transparent, it contributes
     ///   nothing and this cell is left unchanged.
     /// - Otherwise, the two cells are merged:
-    ///   - The character is taken from `upper_cell`, unless `ignore_char` is
-    ///     `true`, in which case this cell's character is kept.
+    ///   - The character is taken from `upper_cell`, unless it is `'\0'`, in
+    ///     which case this cell's character is kept.
     ///   - The modifiers and foreground color are taken from `upper_cell`.
     ///   - The background color is blended. If either background is
     ///     `Color::Default`, the non-default one is used as-is. If both are
@@ -50,9 +57,7 @@ impl Cell {
     /// # Parameters
     ///
     /// - `upper_cell`: The cell being drawn on top of this one.
-    /// - `ignore_char`: If `true`, this cell's character is preserved rather
-    ///   than being replaced by `upper_cell`'s character.
-    pub fn blend(&mut self, upper_cell: &Cell, ignore_char: bool) {
+    pub fn blend(&mut self, upper_cell: &Cell) {
         if self.style.bg_alpha == 0 {
             *self = upper_cell.clone();
             return;
@@ -62,9 +67,10 @@ impl Cell {
             return;
         }
 
-        if !ignore_char {
+        if upper_cell.c != '\0' {
             self.c = upper_cell.c;
         }
+
         self.style.modifiers = upper_cell.style.modifiers;
         let mut bg_alpha = 255;
         self.style.bg = match (self.style.bg, upper_cell.style.bg) {

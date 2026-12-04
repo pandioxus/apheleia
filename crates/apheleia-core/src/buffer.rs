@@ -8,8 +8,12 @@ use crate::cell::{
 /// A two-dimensional grid of terminal cells with support for layered drawing.
 ///
 /// Each position in the buffer stores the composited [`Cell`] alongside a
-/// stack of [`LayeredCells`] entries, one per z-index. Writes are recorded in
+/// stack of [`LayeredCells`] entries. Writes are recorded in
 /// a dirty list so a renderer can later redraw only the positions that changed.
+///
+/// Positions are `(x, y)` pairs, with `x` as the column and `y` as the row,
+/// both zero-based. Storage is row-major, so the index of a position is
+/// `y * width + x`.
 pub struct Buffer {
     /// The width and height of the buffer, as `(width, height)` in cells.
     pub size: (u16, u16),
@@ -41,9 +45,6 @@ impl Buffer {
     }
 
     /// Returns a mutable reference to the list of dirty positions.
-    ///
-    /// The caller may read, modify, or drain this list. Use
-    /// [`Buffer::clear_dirty`] to discard all entries.
     #[inline]
     pub fn get_dirty(&mut self) -> &mut Vec<(u16, u16)> {
         &mut self.dirty
@@ -120,7 +121,7 @@ impl Buffer {
     /// # Panics
     ///
     /// Panics if `position` is outside the buffer's bounds.
-    pub fn upsert_at(&mut self, cell: &Cell, position: (u16, u16), z: i8, ignore_char: bool) {
+    pub fn upsert_at(&mut self, cell: &Cell, position: (u16, u16), z: i8) {
         assert!(position.0 < self.size.0);
         assert!(position.1 < self.size.1);
 
@@ -128,7 +129,7 @@ impl Buffer {
             .get_mut((position.1 * self.size.0 + position.0) as usize)
             .unwrap()
             .1
-            .upsert_cell(cell, z, ignore_char);
+            .upsert_cell(cell, z);
         self.dirty.push(position);
     }
 

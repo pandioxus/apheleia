@@ -4,17 +4,25 @@ use crate::cell::Cell;
 
 /// A stack of cells, each paired with a z-index, used to composite multiple
 /// layers into a single visible cell.
+///
+/// Backed by a `SmallVec` that stores up to two entries inline before
+/// allocating on the heap, since most cells have only one or two layers.
 pub type LayeredCells = SmallVec<[(i8, Cell); 2]>;
 
 /// Operations for managing and compositing the layers of a [`LayeredCells`] stack.
+///
+/// Each layer is identified by its `z` index.
 pub trait LayeredCellsTrait {
     /// Blends `cell` into the layer at height `z`, creating that layer if it
     /// does not yet exist.
     ///
     /// If a layer at `z` already exists, `cell` is composited onto it using
-    /// [`Cell::blend`], with `ignore_char` forwarded to that call. Otherwise
-    /// a clone of `cell` is pushed as a new layer at `z`.
-    fn upsert_cell(&mut self, cell: &Cell, z: i8, ignore_char: bool);
+    /// [`Cell::blend`]. Otherwise a clone of `cell` is pushed as a new layer
+    /// at `z`.
+    ///
+    /// Characters of `'\0'` in `cell` are treated as transparent, so they
+    /// leave the existing character of the layer unchanged.
+    fn upsert_cell(&mut self, cell: &Cell, z: i8);
 
     /// Places `cell` into the layer at height `z`, replacing any existing
     /// layer at that height.
@@ -33,15 +41,17 @@ pub trait LayeredCellsTrait {
     /// blending each layer, from lowest to highest, onto the bottom layer.
     ///
     /// The stack is sorted in place as a side effect. Returns `None` if the
-    /// stack is empty, otherwise returns the composited cell.
+    /// stack is empty. Otherwise returns the composited cell. If the
+    /// composited character is still `'\0'` after blending, it is replaced
+    /// with a space `' '` so the result is always a visible character.
     fn composite(&mut self) -> Option<Cell>;
 }
 
 impl LayeredCellsTrait for LayeredCells {
-    fn upsert_cell(&mut self, cell: &Cell, z: i8, ignore_char: bool) {
+    fn upsert_cell(&mut self, cell: &Cell, z: i8) {
         let c_cell = self.iter_mut().find(|(cell_z, _)| *cell_z == z);
         if let Some((_, c)) = c_cell {
-            c.blend(cell, ignore_char);
+            c.blend(cell);
             return;
         }
 
@@ -69,7 +79,11 @@ impl LayeredCellsTrait for LayeredCells {
 
         let (_, mut result_cell) = self.first().cloned()?;
         for (_, cell) in &self[1..] {
-            result_cell.blend(cell, false);
+            result_cell.blend(cell);
+        }
+
+        if result_cell.c == '\0' {
+            result_cell.c = ' ';
         }
         Some(result_cell)
     }
