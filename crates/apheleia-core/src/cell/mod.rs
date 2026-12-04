@@ -51,7 +51,7 @@ impl Cell {
             return;
         }
 
-        if ignore_char {
+        if !ignore_char {
             self.c = upper_cell.c;
         }
         self.style.modifiers = upper_cell.style.modifiers;

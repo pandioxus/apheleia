@@ -2,7 +2,7 @@ use apheleia_app::widget::Widget;
 use apheleia_core::style::Style;
 use apheleia_ecs::{
     canvas::Canvas,
-    commands::{extension::AddExtension, node::NodeAddExtension, system::AddSystem},
+    commands::{extension::AddExtension, system::AddSystem},
     extension::traits::Extension,
     query::Query,
 };

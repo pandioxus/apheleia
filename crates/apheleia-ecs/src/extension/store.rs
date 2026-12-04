@@ -1,4 +1,4 @@
-use std::any::Any;
+use std::any::{Any, TypeId};
 
 use rustc_hash::FxHashMap;
 use sparseset::SparseSet;
@@ -51,33 +51,32 @@ impl<T: Extension> ExtensionContainer<T> for ExtensionPool<T> {
 
 #[derive(Default)]
 pub(crate) struct ExtensionStore {
-    pools: FxHashMap<usize, Box<dyn Any>>, // TODO: Migrate this to a flat array
+    pools: FxHashMap<TypeId, Box<dyn Any>>, // TODO: Migrate this to a flat array
 }
 impl ExtensionStore {
     pub fn register_extension<T: Extension>(&mut self) {
-        let id = T::id();
-
         self.pools
-            .entry(id)
+            .entry(TypeId::of::<T>())
             .or_insert(Box::new(ExtensionPool::<T>::default()));
     }
 
     pub fn add_extension<T: Extension>(&mut self, node_id: NodeId, extension: T) {
-        if let Some(pool) = self.pools.get_mut(&T::id()) {
+        if let Some(pool) = self.pools.get_mut(&TypeId::of::<T>()) {
             pool.downcast_mut::<ExtensionPool<T>>()
-                .unwrap()
+                .expect("Couldn't downcast extension pool")
                 .insert(node_id, extension);
             return;
         }
+
         let mut pool = ExtensionPool::<T>::default();
         pool.insert(node_id, extension);
-        self.pools.insert(T::id(), Box::new(pool));
+        self.pools.insert(TypeId::of::<T>(), Box::new(pool));
     }
 
     pub fn get_nodes_with_extension<T: Extension>(&self) -> &Vec<u16> {
         let pool = self
             .pools
-            .get(&T::id())
+            .get(&TypeId::of::<T>())
             .expect("ERROR AT ADDING EXTENSION. EXTENSION WASN'T REGISTERED")
             .downcast_ref::<ExtensionPool<T>>()
             .unwrap();
@@ -87,7 +86,7 @@ impl ExtensionStore {
     pub fn get_extension<T: Extension>(&self, node_id: NodeId) -> Option<&T> {
         let pool = self
             .pools
-            .get(&T::id())
+            .get(&TypeId::of::<T>())
             .expect("ERROR AT GETTING EXTENSION. EXTENSION WASN'T REGISTERED")
             .downcast_ref::<ExtensionPool<T>>()
             .unwrap();
@@ -96,7 +95,7 @@ impl ExtensionStore {
     pub fn get_extension_mut<T: Extension>(&mut self, node_id: NodeId) -> Option<&mut T> {
         let pool = self
             .pools
-            .get_mut(&T::id())
+            .get_mut(&TypeId::of::<T>())
             .expect("ERROR AT GETTING EXTENSION. EXTENSION WASN'T REGISTERED")
             .downcast_mut::<ExtensionPool<T>>()
             .unwrap();
@@ -106,7 +105,7 @@ impl ExtensionStore {
     pub fn remove_extension<T: Extension>(&mut self, node_id: NodeId) {
         let pool = self
             .pools
-            .get_mut(&T::id())
+            .get_mut(&TypeId::of::<T>())
             .expect("ERROR AT REMOVING EXTENSION. EXTENSION WASN'T REGISTERED")
             .downcast_mut::<ExtensionPool<T>>()
             .unwrap();
