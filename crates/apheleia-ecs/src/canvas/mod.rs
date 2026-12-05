@@ -28,7 +28,7 @@ impl Canvas {
             .clone()
     }
 
-    pub fn write_text(&mut self, text: &str, position: (u16, u16), z: i8, style: Option<Style>) {
+    pub fn write_text(&mut self, text: &str, position: (u16, u16), style: Option<Style>) {
         let bounds = self.nodedata.get_global_bounds().as_ref().unwrap();
         let bounds_position = bounds.get_position();
         let size = bounds.get_size();
@@ -57,7 +57,7 @@ impl Canvas {
                     bounds_position.x + position.0 + offset_x,
                     bounds_position.y + position.1 + offset_y,
                 ),
-                z,
+                self.nodedata.get_z(),
             );
 
             offset_x += 1;
