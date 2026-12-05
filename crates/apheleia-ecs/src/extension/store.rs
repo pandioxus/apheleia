@@ -51,7 +51,7 @@ impl<T: Extension> ExtensionContainer<T> for ExtensionPool<T> {
 
 #[derive(Default)]
 pub(crate) struct ExtensionStore {
-    pools: FxHashMap<usize, Box<dyn Any>>, // TODO: Migrate this to a flat array
+    pools: FxHashMap<usize, Box<dyn Any>>,
 }
 impl ExtensionStore {
     pub fn register_extension<T: Extension>(&mut self) {
