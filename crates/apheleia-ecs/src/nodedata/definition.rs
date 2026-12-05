@@ -2,15 +2,23 @@ use apheleia_types::{point::Point, rect::Rect, size::Size};
 
 #[derive(Debug, Clone)]
 pub struct NodeData {
+    z: i8,
+
     bound: Rect<i32, u16>,
     global_bound: Option<Rect<u16, u16>>,
 }
 impl NodeData {
-    pub fn new(position: Point<i32>, size: Size<u16>) -> Self {
+    pub fn new(position: Point<i32>, size: Size<u16>, z: i8) -> Self {
         Self {
+            z,
+
             bound: Rect { position, size },
             global_bound: None,
         }
+    }
+
+    pub fn get_z(&self) -> i8 {
+        self.z
     }
 
     pub fn get_bounds(&self) -> &Rect<i32, u16> {
