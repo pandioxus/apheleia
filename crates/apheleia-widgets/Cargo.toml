@@ -7,5 +7,6 @@ edition.workspace = true
 apheleia-app.workspace = true
 apheleia-ecs.workspace = true
 apheleia-core.workspace = true
+apheleia-types.workspace = true
 
 chrono.workspace = true

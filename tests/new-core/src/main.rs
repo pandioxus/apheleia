@@ -41,6 +41,52 @@ fn main() -> io::Result<()> {
         0,
     );
 
+    // buffer.write(
+    //     "HELLO WORLD",
+    //     (0, 0),
+    //     0,
+    //     Some(Style {
+    //         fg: apheleia_core::style::color::Color::RGB {
+    //             r: 128,
+    //             g: 97,
+    //             b: 46,
+    //         },
+    //         bg: apheleia_core::style::color::Color::Default,
+    //         bg_alpha: 150,
+    //         modifiers: Modifiers::BOLD | Modifiers::ITALIC,
+    //     }),
+    // );
+    // buffer.write(
+    //     "    ",
+    //     (0, 0),
+    //     1,
+    //     Some(Style {
+    //         fg: apheleia_core::style::color::Color::Default,
+    //         bg: apheleia_core::style::color::Color::RGB {
+    //             r: 0,
+    //             g: 126,
+    //             b: 126,
+    //         },
+    //         bg_alpha: 150,
+    //         modifiers: Modifiers::BOLD | Modifiers::ITALIC,
+    //     }),
+    // );
+    // buffer.write(
+    //     " ",
+    //     (0, 0),
+    //     2,
+    //     Some(Style {
+    //         fg: apheleia_core::style::color::Color::Default,
+    //         bg: apheleia_core::style::color::Color::RGB {
+    //             r: 255,
+    //             g: 255,
+    //             b: 255,
+    //         },
+    //         bg_alpha: 50,
+    //         modifiers: Modifiers::BOLD | Modifiers::ITALIC,
+    //     }),
+    // );
+
     term.render_update(&mut buffer)?;
 
     Ok(())

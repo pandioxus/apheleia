@@ -113,6 +113,7 @@ dependencies = [
  "apheleia-app",
  "apheleia-core",
  "apheleia-ecs",
+ "apheleia-types",
  "chrono",
 ]
 
@@ -461,6 +462,17 @@ dependencies = [
  "apheleia-core",
  "crossterm",
  "smallvec",
+]
+
+[[package]]
+name = "new-widgets"
+version = "0.1.0"
+dependencies = [
+ "apheleia-app",
+ "apheleia-core",
+ "apheleia-ecs",
+ "apheleia-types",
+ "apheleia-widgets",
 ]
 
 [[package]]
