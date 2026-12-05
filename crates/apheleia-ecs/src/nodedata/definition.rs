@@ -20,6 +20,9 @@ impl NodeData {
     pub fn get_z(&self) -> i8 {
         self.z
     }
+    pub fn set_z(&mut self, z: i8) {
+        self.z = z;
+    }
 
     pub fn get_bounds(&self) -> &Rect<i32, u16> {
         &self.bound

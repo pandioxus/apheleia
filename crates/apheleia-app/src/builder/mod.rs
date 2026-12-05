@@ -29,10 +29,15 @@ impl<'w> NodeBuilder<'w> {
 
             id,
             parent_id,
-            nodedata: NodeData::new(Point::zero(), Size::zero()),
+            nodedata: NodeData::new(Point::zero(), Size::zero(), 0),
             node_subcommands: Default::default(),
             commands: Default::default(),
         }
+    }
+
+    pub fn set_z(mut self, z: i8) -> Self {
+        self.nodedata.set_z(z);
+        self
     }
 
     pub fn set_position(mut self, position: Point<i32>) -> Self {
