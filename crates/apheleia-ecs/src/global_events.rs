@@ -5,8 +5,9 @@ use std::{
 };
 
 use rustc_hash::FxHashMap;
+use tracing::info;
 
-use crate::{tags::TagTrait};
+use crate::tags::TagTrait;
 
 pub trait GlobalEvent: Any + Debug + 'static {}
 
@@ -16,6 +17,7 @@ pub struct GlobalEventRegistry {
 }
 impl GlobalEventRegistry {
     pub fn mark<T: TagTrait, G: GlobalEvent>(&mut self) {
+        info!(target: "ECS", "Marking Tag: {:?} with global event: {:?}", TypeId::of::<T>(), TypeId::of::<G>());
         self.events
             .entry(TypeId::of::<T>())
             .and_modify(|set| {
@@ -33,6 +35,7 @@ impl GlobalEventRegistry {
     }
 
     pub fn clear(&mut self) {
+        info!(target: "ECS", "Cleared global events");
         self.events.clear();
     }
 }
