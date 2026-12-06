@@ -4,17 +4,16 @@ use apheleia_app::app::Apheleia;
 use apheleia_core::style::{Style, color::Color};
 use apheleia_ecs::{
     canvas::Canvas,
-    query::Query,
+    query::{Query, filter::local_event::OnRender},
     types::{NodeId, SystemStage},
 };
 use apheleia_types::{point::Point, size::Size};
 
-fn render_test(query: Query<(NodeId, Canvas)>) {
+fn render_test(query: Query<(NodeId, Canvas), OnRender>) {
     for (id, mut canvas) in query.iter() {
         canvas.write_text(
             format!("hello {}\nworld", id).as_str(),
             (0, 0),
-            0,
             Some(Style {
                 bg: Color::RGB { r: 50, g: 0, b: 0 },
                 ..Default::default()
@@ -22,12 +21,11 @@ fn render_test(query: Query<(NodeId, Canvas)>) {
         );
     }
 }
-fn another_render_test(query: Query<(NodeId, Canvas)>) {
+fn another_render_test(query: Query<(NodeId, Canvas), OnRender>) {
     for (id, mut canvas) in query.iter() {
         canvas.write_text(
             "   ",
             (0, 0),
-            0,
             Some(Style {
                 bg: Color::RGB {
                     r: 255,

@@ -2,7 +2,10 @@ use std::{io, thread::sleep, time::Duration};
 
 use apheleia_core::terminal::Terminal;
 use apheleia_ecs::{
-    resource::traits::Resource, system::definitions::IntoSystem, types::SystemStage, world::World,
+    resource::traits::Resource,
+    system::definitions::IntoSystem,
+    types::{self, SystemStage, WorldRunStage},
+    world::World,
 };
 
 use crate::builder::NodeBuilder;
@@ -62,12 +65,14 @@ impl Apheleia {
     }
 
     fn update(&mut self) {
+        self.world.current_stage = WorldRunStage::Update;
         self.world.system_run(SystemStage::PreUpdate);
         self.world.system_run(SystemStage::Update);
         self.world.system_run(SystemStage::PostUpdate);
     }
 
     fn render_flip(&mut self) -> io::Result<()> {
+        self.world.current_stage = WorldRunStage::RenderClear;
         self.world.system_run(SystemStage::PreRender);
         self.world.system_run(SystemStage::Render);
         self.world.system_run(SystemStage::PostRender);
@@ -79,6 +84,7 @@ impl Apheleia {
     }
 
     fn render_update(&mut self) -> io::Result<()> {
+        self.world.current_stage = WorldRunStage::Render;
         self.world.system_run(SystemStage::PreRender);
         self.world.system_run(SystemStage::Render);
         self.world.system_run(SystemStage::PostRender);
@@ -92,6 +98,7 @@ impl Apheleia {
     pub fn run(&mut self) -> io::Result<()> {
         self.world.execute_commands();
 
+        self.world.current_stage = WorldRunStage::RenderClear;
         self.render_flip()?;
         while self.world.is_running {
             self.event();

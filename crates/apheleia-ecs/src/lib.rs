@@ -19,6 +19,7 @@ pub mod types {
         RenderClear,
 
         Event,
+        Update,
         Render,
     }
 
