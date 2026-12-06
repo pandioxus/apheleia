@@ -98,6 +98,9 @@ impl Apheleia {
             self.update();
             self.render_update()?;
 
+            self.world.clear_localevents();
+            self.world.clear_globalevents();
+
             sleep(Duration::from_millis(16)); // TODO: Temporary. Replace with delta time tracking
             // with solid 60fps
         }
