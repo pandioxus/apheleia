@@ -1,9 +1,0 @@
-[package]
-name = "apheleia-widgets-depricated"
-version.workspace = true
-edition.workspace = true
-
-[dependencies]
-apheleia-core.workspace = true
-
-chrono.workspace = true
