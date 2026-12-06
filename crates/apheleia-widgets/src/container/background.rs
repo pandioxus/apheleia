@@ -1,5 +1,9 @@
 use apheleia_core::style::{Style, color::Color};
-use apheleia_ecs::{canvas::Canvas, extension::traits::Extension, query::Query};
+use apheleia_ecs::{
+    canvas::Canvas,
+    extension::traits::Extension,
+    query::{Query, filter::local_event::OnRender},
+};
 
 #[derive(Debug)]
 pub struct BackgroundExtension {
@@ -21,17 +25,15 @@ impl BackgroundExtension {
     }
 }
 
-pub fn render_background_extensions(query: Query<(&BackgroundExtension, Canvas)>) {
+pub fn render_background_extensions(query: Query<(&BackgroundExtension, Canvas), OnRender>) {
     for (ext, mut canvas) in query.iter() {
         let size = canvas.get_size();
-        let z = 0;
 
         let text = '\0'.to_string().repeat(size.w as usize);
         for y in 0..size.h {
             canvas.write_text(
                 &text,
                 (0, y),
-                z,
                 Some(Style {
                     bg: ext.bg,
                     bg_alpha: ext.alpha,

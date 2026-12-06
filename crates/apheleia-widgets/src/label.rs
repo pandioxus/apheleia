@@ -4,7 +4,7 @@ use apheleia_ecs::{
     canvas::Canvas,
     commands::{extension::AddExtension, system::AddSystem},
     extension::traits::Extension,
-    query::Query,
+    query::{Query, filter::local_event::OnRender},
 };
 use apheleia_types::point::Point;
 
@@ -83,15 +83,11 @@ impl Widget for LabelWidget {
     }
 }
 
-fn render_label_extensions(query: Query<(&LabelExtension, Canvas)>) {
+fn render_label_extensions(query: Query<(&LabelExtension, Canvas), OnRender>) {
     for (ext, mut canvas) in query.iter() {
         let size = canvas.get_size();
         let mut position = Point::<u16>::zero();
 
-        // position.x = match ext.horizontal_alignment {}
-
-        //         let mut position = Vec2::zero();
-        //
         position.x = match ext.horizontal_alignment {
             HorizontalAlignment::Left => 0,
             HorizontalAlignment::Center => (size.w / 2) - (ext.text.len() / 2) as u16,
@@ -103,6 +99,6 @@ fn render_label_extensions(query: Query<(&LabelExtension, Canvas)>) {
             VerticalAlignment::Bottom => size.h - 1,
         };
 
-        canvas.write_text(&ext.text, (position.x, position.y), 0, Some(ext.style));
+        canvas.write_text(&ext.text, (position.x, position.y), Some(ext.style));
     }
 }
