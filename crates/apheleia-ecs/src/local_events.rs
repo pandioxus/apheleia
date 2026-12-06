@@ -10,6 +10,9 @@ use crate::types::NodeId;
 
 pub trait LocalEvent: Any + Debug + 'static {}
 
+pub struct RenderEvent;
+impl LocalEvent for RenderEvent {}
+
 #[derive(Default)]
 pub struct LocalEventRegistry {
     events: FxHashMap<TypeId, HashSet<NodeId>>,

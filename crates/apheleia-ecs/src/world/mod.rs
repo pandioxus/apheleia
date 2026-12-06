@@ -16,16 +16,22 @@ use apheleia_types::id_gen::IdGenerator;
 use tree_ds::prelude::{Node, Tree};
 
 use crate::{
-    extension::store::ExtensionStore, global_events::GlobalEventRegistry,
-    local_events::LocalEventRegistry, nodedata::store::NodeDataStore,
-    resource::store::ResourceStore, system::store::SystemStore, tags::TagRegistry, types::NodeId,
     commands::WorldCommand,
+    extension::store::ExtensionStore,
+    global_events::GlobalEventRegistry,
+    local_events::LocalEventRegistry,
+    nodedata::store::NodeDataStore,
+    resource::store::ResourceStore,
+    system::store::SystemStore,
+    tags::TagRegistry,
+    types::{NodeId, WorldRunStage},
 };
 
 pub struct World {
     pub is_running: bool,
     pub terminal_size: (u16, u16),
     pub buffer: Rc<RefCell<Buffer>>,
+    pub current_stage: WorldRunStage,
 
     nodeid_gen: IdGenerator<NodeId>,
     registered_nodeids: Vec<NodeId>,
@@ -49,6 +55,7 @@ impl World {
 
         Self {
             is_running: true,
+            current_stage: WorldRunStage::Startup,
 
             terminal_size,
             buffer: Rc::new(RefCell::new(Buffer::new(terminal_size))),
