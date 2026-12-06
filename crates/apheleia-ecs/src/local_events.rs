@@ -1,6 +1,11 @@
-use std::{any::{Any, TypeId}, collections::HashSet, fmt::Debug};
+use std::{
+    any::{Any, TypeId},
+    collections::HashSet,
+    fmt::Debug,
+};
 
 use rustc_hash::FxHashMap;
+use tracing::info;
 
 use crate::types::NodeId;
 
@@ -12,11 +17,13 @@ pub struct LocalEventRegistry {
 }
 impl LocalEventRegistry {
     pub fn mark<T: LocalEvent>(&mut self, id: NodeId) {
+        info!(target: "ECS", "Marked NodeID: {} with local event: {:?}", id, TypeId::of::<T>());
         self.events
             .entry(TypeId::of::<T>())
             .and_modify(|set| {
                 set.insert(id);
-            }).or_default();
+            })
+            .or_default();
     }
 
     pub fn get_nodes<T: LocalEvent>(&mut self) -> &HashSet<NodeId> {
@@ -24,6 +31,7 @@ impl LocalEventRegistry {
     }
 
     pub fn clear(&mut self) {
+        info!(target: "ECS", "Cleared all local events");
         self.events.clear();
     }
 }
