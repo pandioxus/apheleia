@@ -4,7 +4,10 @@ impl<E: Extension> QueryItem for &E {
     type Item<'w> = &'w E;
 
     fn match_ids(world: &World) -> Option<Vec<NodeId>> {
-        Some(world.get_nodeids_with_extension::<E>().to_vec())
+        if let Some(ids) = world.get_nodeids_with_extension::<E>() {
+            return Some(ids.to_vec());
+        }
+        None
     }
 
     unsafe fn fetch<'w>(world: *mut World, id: NodeId) -> Option<Self::Item<'w>> {
@@ -18,7 +21,10 @@ impl<E: Extension> QueryItem for &mut E {
     type Item<'w> = &'w mut E;
 
     fn match_ids(world: &World) -> Option<Vec<NodeId>> {
-        Some(world.get_nodeids_with_extension::<E>().to_vec())
+        if let Some(ids) = world.get_nodeids_with_extension::<E>() {
+            return Some(ids.to_vec());
+        }
+        None
     }
 
     unsafe fn fetch<'w>(world: *mut World, id: NodeId) -> Option<Self::Item<'w>> {
@@ -26,4 +32,3 @@ impl<E: Extension> QueryItem for &mut E {
         world.get_extension_mut::<E>(id)
     }
 }
-
