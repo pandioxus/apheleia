@@ -1,4 +1,8 @@
-use std::{any::{Any, TypeId}, collections::HashSet, fmt::Debug};
+use std::{
+    any::{Any, TypeId},
+    collections::HashSet,
+    fmt::Debug,
+};
 
 use rustc_hash::FxHashMap;
 
@@ -16,7 +20,15 @@ impl LocalEventRegistry {
             .entry(TypeId::of::<T>())
             .and_modify(|set| {
                 set.insert(id);
-            }).or_default();
+            })
+            .or_default();
+    }
+
+    pub fn is_node_marked<T: LocalEvent>(&self, id: NodeId) -> bool {
+        if let Some(ids) = self.events.get(&TypeId::of::<T>()) {
+            return ids.contains(&id);
+        }
+        false
     }
 
     pub fn get_nodes<T: LocalEvent>(&mut self) -> &HashSet<NodeId> {
