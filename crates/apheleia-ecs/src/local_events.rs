@@ -10,6 +10,7 @@ use crate::types::NodeId;
 
 pub trait LocalEvent: Any + Debug + 'static {}
 
+#[derive(Debug)]
 pub struct RenderEvent;
 impl LocalEvent for RenderEvent {}
 
