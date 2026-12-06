@@ -12,5 +12,9 @@ num-traits.workspace = true
 tree-ds.workspace = true
 sparseset.workspace = true
 rustc-hash.workspace = true
-chrono.workspace = true
 indexmap.workspace = true
+
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+chrono.workspace = true

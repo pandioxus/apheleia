@@ -1,3 +1,4 @@
+use tracing::info;
 use tree_ds::prelude::Node;
 
 use crate::{types::NodeId, world::World};
@@ -7,12 +8,13 @@ impl World {
     pub fn node_create(&mut self) -> NodeId {
         let id = self.nodeid_gen.next();
         self.registered_nodeids.push(id);
-        println!("Created ID: {}", id);
+        info!(target: "ECS", "Created Node: {}", id);
         id
     }
 
     #[inline]
     pub fn node_delete(&mut self, id: NodeId) {
+        info!(target: "ECS", "Deleted Node: {}", id);
         self.registered_nodeids.retain(|&x| x != id);
         self.nodeid_gen.free(id);
     }
@@ -24,6 +26,8 @@ impl World {
 
     pub fn relate_node_with_parent(&mut self, child: NodeId, parent: NodeId) {
         assert!(self.relations.get_node_by_id(&parent).is_some());
+        info!(target: "ECS", "Relating Node: {} with parent: {}", child, parent);
+
         if self.relations.get_node_by_id(&child).is_none() {
             self.relations
                 .add_node(Node::new(child, None), Some(&parent))

@@ -1,4 +1,5 @@
 use apheleia_types::slot_map::SlotMap;
+use tracing::info;
 
 use crate::{nodedata::definition::NodeData, types::NodeId};
 
@@ -15,14 +16,15 @@ impl Default for NodeDataStore {
 impl NodeDataStore {
     #[inline]
     pub fn write_data(&mut self, id: NodeId, data: NodeData) {
+        info!(target: "ECS", "Writing for ID: {}; NodeData: {:#?}", id, data);
         self.data.insert(id as u32, data);
     }
 
     #[inline]
-    pub fn remove(&mut self, id: NodeId)  {
+    pub fn remove(&mut self, id: NodeId) {
+        info!(target: "ECS", "Removed NodeData for ID: {}", id);
         self.data.remove(id as u32);
     }
-
 
     #[inline]
     pub fn get(&self, id: NodeId) -> Option<&NodeData> {

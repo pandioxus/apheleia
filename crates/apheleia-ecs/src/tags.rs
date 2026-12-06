@@ -1,6 +1,11 @@
-use std::{any::{Any, TypeId}, collections::HashSet, fmt::Debug};
+use std::{
+    any::{Any, TypeId},
+    collections::HashSet,
+    fmt::Debug,
+};
 
 use rustc_hash::FxHashMap;
+use tracing::info;
 
 use crate::types::NodeId;
 
@@ -12,11 +17,13 @@ pub struct TagRegistry {
 }
 impl TagRegistry {
     pub fn tag_node<T: TagTrait>(&mut self, id: NodeId) {
+        info!(target: "ECS", "Tagged node: {} with Type {:?}", id, TypeId::of::<T>());
         self.tags
             .entry(TypeId::of::<T>())
             .and_modify(|set| {
                 set.insert(id);
-            }).or_default();
+            })
+            .or_default();
     }
 
     pub fn is_node_tagged<T: TagTrait>(&self, id: NodeId) -> bool {

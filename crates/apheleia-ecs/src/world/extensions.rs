@@ -1,6 +1,4 @@
-use crate::{
-    extension::traits::Extension, types::NodeId, world::World
-};
+use crate::{extension::traits::Extension, types::NodeId, world::World};
 
 impl World {
     #[inline]
@@ -14,7 +12,7 @@ impl World {
     }
 
     #[inline]
-    pub fn get_nodeids_with_extension<T: Extension>(&self) -> &Vec<u16> {
+    pub fn get_nodeids_with_extension<T: Extension>(&self) -> Option<&Vec<u16>> {
         self.extension_store.get_nodes_with_extension::<T>()
     }
 

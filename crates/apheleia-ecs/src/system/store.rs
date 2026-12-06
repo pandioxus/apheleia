@@ -1,6 +1,13 @@
 use std::any::TypeId;
 
-use crate::{system::definitions::{IntoSystem, System}, types::SystemStage, world::World};
+use tracing::info;
+use tracing_subscriber::filter::targets;
+
+use crate::{
+    system::definitions::{IntoSystem, System},
+    types::SystemStage,
+    world::World,
+};
 
 pub(crate) struct SystemStore {
     systems: Vec<Vec<Box<dyn System>>>,
@@ -17,7 +24,6 @@ impl Default for SystemStore {
     }
 }
 impl SystemStore {
-    /// Register the given function the store and return the [`SystemId`]
     pub fn add_system<Params: 'static>(
         &mut self,
         stage: SystemStage,
@@ -30,6 +36,7 @@ impl SystemStore {
             return;
         }
 
+        info!(target: "ECS", "Added system of TypeID: {:?}", system_typeid);
         self.registered_systems.push(system_typeid);
 
         let stage = &mut self.systems[stage as usize];
@@ -42,6 +49,8 @@ impl SystemStore {
         if self.registered_systems.contains(&system_typeid) {
             return;
         }
+
+        info!(target: "ECS", "Added system of TypeID: {:?}", system_typeid);
         self.registered_systems.push(system_typeid);
 
         let stage = &mut self.systems[stage as usize];
@@ -49,6 +58,7 @@ impl SystemStore {
     }
 
     pub fn run_stage(&mut self, stage: SystemStage, world: *mut World) {
+        info!(target: "ECS", "Running stage: {:?}", stage);
         let systems = &mut self.systems[stage as usize];
         for system in systems {
             system.run(world);
