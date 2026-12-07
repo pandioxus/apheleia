@@ -11,7 +11,7 @@ pub mod tags;
 
 use std::{cell::RefCell, rc::Rc};
 
-use apheleia_core::buffer::Buffer;
+use apheleia_core::{buffer::Buffer, events::TerminalEvent};
 use apheleia_types::id_gen::IdGenerator;
 use tree_ds::prelude::{Node, Tree};
 
@@ -31,6 +31,8 @@ pub struct World {
     pub is_running: bool,
     pub terminal_size: (u16, u16),
     pub buffer: Rc<RefCell<Buffer>>,
+
+    pub terminal_event: Option<TerminalEvent>,
     pub current_stage: WorldRunStage,
 
     nodeid_gen: IdGenerator<NodeId>,
@@ -59,6 +61,8 @@ impl World {
 
             terminal_size,
             buffer: Rc::new(RefCell::new(Buffer::new(terminal_size))),
+
+            terminal_event: None,
 
             nodeid_gen: IdGenerator::new(1), // 0 is reserved for terminal 'root'
             registered_nodeids: Default::default(),

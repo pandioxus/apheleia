@@ -1,6 +1,6 @@
 use std::{io, thread::sleep, time::Duration};
 
-use apheleia_core::terminal::Terminal;
+use apheleia_core::{events::CrosstermEvent, terminal::Terminal};
 use apheleia_ecs::{
     resource::traits::Resource,
     system::definitions::IntoSystem,
@@ -56,10 +56,13 @@ impl Apheleia {
     }
 
     fn event(&mut self) {
-        while let Ok(app_event) = self.terminal.events().try_recv() {
-            match app_event {
-                apheleia_core::events::CrosstermEvent::Event(event) => todo!(),
-                apheleia_core::events::CrosstermEvent::Tick => todo!(),
+        while let Ok(mut app_event) = self.terminal.events().try_recv() {
+            match app_event.parse() {
+                Some(event) => {
+                    self.world.current_stage = WorldRunStage::Event;
+                    self.world.terminal_event = Some(event);
+                }
+                None => {}
             }
         }
     }
