@@ -1,6 +1,7 @@
 use std::{
     any::{Any, TypeId},
     collections::HashSet,
+    default,
     fmt::Debug,
 };
 
@@ -27,7 +28,11 @@ impl LocalEventRegistry {
             .and_modify(|set| {
                 set.insert(id);
             })
-            .or_default();
+            .or_insert({
+                let mut set = HashSet::<NodeId>::default();
+                set.insert(id);
+                set
+            });
     }
 
     pub fn is_node_marked<T: LocalEvent>(&self, id: NodeId) -> bool {

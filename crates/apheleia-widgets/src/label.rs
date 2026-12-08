@@ -83,8 +83,7 @@ impl Widget for LabelWidget {
     }
 }
 
-// fn render_label_extensions(query: Query<(&LabelExtension, Canvas), OnRender>) {
-fn render_label_extensions(query: Query<(&LabelExtension, Canvas)>) {
+fn render_label_extensions(query: Query<(&LabelExtension, Canvas), OnRender>) {
     for (ext, mut canvas) in query.iter() {
         let size = canvas.get_size();
         let mut position = Point::<u16>::zero();

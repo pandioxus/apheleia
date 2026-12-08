@@ -1,18 +1,29 @@
 use std::io;
 
 use apheleia_app::app::Apheleia;
-use apheleia_core::{setup_logger, style::color::Color};
-use apheleia_ecs::{query::Query, system::params::terminal_events::OnKeys};
+use apheleia_core::setup_logger;
+use apheleia_ecs::{
+    local_events::RenderEvent,
+    query::Query,
+    system::params::{event_emitter::LocalEmitter, terminal_events::OnKeys},
+    types::NodeId,
+};
 use apheleia_widgets::label::{LabelExtension, LabelWidget};
 
-fn get_event_and_set_label(mut keys: OnKeys, q: Query<&mut LabelExtension>) {
+fn get_event_and_set_label(
+    mut keys: OnKeys,
+    mut emitter: LocalEmitter<RenderEvent>,
+    q: Query<(NodeId, &mut LabelExtension)>,
+) {
     for key_event in keys.iter() {
-        for ext in q.iter() {
+        for (id, ext) in q.iter() {
             ext.text = format!(
-                "Pressed: {}",
+                "PRESSED: {}",
                 key_event.code.as_char().or(Some(' ')).unwrap()
             )
             .to_string();
+
+            emitter.mark_id(id);
         }
     }
 }
