@@ -56,7 +56,7 @@ impl Apheleia {
     }
 
     fn event(&mut self) {
-        while let Ok(mut app_event) = self.terminal.spawn_event_listener().try_recv() {
+        while let Some(mut app_event) = self.terminal.poll_event() {
             match app_event.parse() {
                 Some(event) => {
                     self.world.app_events.push(event);
@@ -114,6 +114,7 @@ impl Apheleia {
 
             self.world.clear_localevents();
             self.world.clear_globalevents();
+            self.world.app_events.clear();
 
             sleep(Duration::from_millis(16)); // TODO: Temporary. Replace with delta time tracking
             // with solid 60fps

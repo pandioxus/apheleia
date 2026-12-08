@@ -9,3 +9,8 @@ apheleia-core.workspace = true
 apheleia-ecs.workspace = true
 apheleia-app.workspace = true
 apheleia-widgets.workspace = true
+
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+chrono.workspace = true

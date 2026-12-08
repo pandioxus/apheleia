@@ -27,6 +27,10 @@ dependencies = [
  "apheleia-core",
  "apheleia-ecs",
  "apheleia-types",
+ "chrono",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
 ]
 
 [[package]]
@@ -410,6 +414,10 @@ dependencies = [
  "apheleia-ecs",
  "apheleia-types",
  "apheleia-widgets",
+ "chrono",
+ "tracing",
+ "tracing-appender",
+ "tracing-subscriber",
 ]
 
 [[package]]

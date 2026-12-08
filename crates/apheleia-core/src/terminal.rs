@@ -14,7 +14,7 @@ use crossterm::{
     style::{
         self, Color, Print, SetAttribute, SetAttributes, SetBackgroundColor, SetForegroundColor,
     },
-    terminal::Clear,
+    terminal::{Clear, EnterAlternateScreen},
 };
 use tracing::info;
 
@@ -91,7 +91,11 @@ impl Terminal {
     /// Returns an error if the cursor command cannot be written to standard
     /// output.
     pub fn init(&mut self) -> io::Result<()> {
+        self.event_rx = Some(self.spawn_event_listener());
+
+        crossterm::terminal::enable_raw_mode()?;
         execute!(self.stdout, cursor::Hide)?;
+        execute!(self.stdout, EnterAlternateScreen)?;
         // TODO: Use alternate screen
 
         Ok(())
@@ -123,9 +127,9 @@ impl Terminal {
                     Ok(false) => {
                         // Optional: keep Tick if systems rely on it,
                         // otherwise omit so the channel stays quiet when idle.
-                        if tx.send(CrosstermEvent::Tick).is_err() {
-                            break;
-                        }
+                        // if tx.send(CrosstermEvent::Tick).is_err() {
+                        //     break;
+                        // }
                     }
                     Err(_) => break,
                 }
