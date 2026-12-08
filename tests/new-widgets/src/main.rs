@@ -1,10 +1,12 @@
 use std::io;
 
 use apheleia_app::app::Apheleia;
-use apheleia_core::style::color::Color;
+use apheleia_core::{setup_logger, style::color::Color};
 use apheleia_widgets::container::widget::ContainerWidget;
 
 fn main() -> io::Result<()> {
+    let _gaurd = setup_logger().expect("Couldn't initialize logger");
+
     Apheleia::new()
         .create_child(|builder| {
             builder

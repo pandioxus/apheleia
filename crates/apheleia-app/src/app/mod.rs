@@ -56,14 +56,18 @@ impl Apheleia {
     }
 
     fn event(&mut self) {
-        while let Ok(mut app_event) = self.terminal.events().try_recv() {
+        while let Ok(mut app_event) = self.terminal.spawn_event_listener().try_recv() {
             match app_event.parse() {
                 Some(event) => {
-                    self.world.current_stage = WorldRunStage::Event;
-                    self.world.terminal_event = Some(event);
+                    self.world.app_events.push(event);
                 }
                 None => {}
             }
+        }
+
+        if !self.world.app_events.is_empty() {
+            self.world.current_stage = WorldRunStage::Event;
+            self.world.system_run(SystemStage::Event);
         }
     }
 

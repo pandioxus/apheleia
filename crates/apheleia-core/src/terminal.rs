@@ -67,6 +67,8 @@ pub struct Terminal {
     stdout: Stdout,
     /// The color and feature support detected when the terminal was created.
     pub capabilities: TerminalCapabilities,
+
+    event_rx: Option<mpsc::Receiver<CrosstermEvent>>,
 }
 
 impl Terminal {
@@ -77,6 +79,8 @@ impl Terminal {
         Self {
             stdout: stdout(),
             capabilities: get_capabilites(),
+
+            event_rx: None,
         }
     }
 
@@ -102,34 +106,37 @@ impl Terminal {
         crossterm::terminal::size()
     }
 
-    /// Starts a background thread that forwards terminal input and periodic
-    /// ticks over a channel.
-    ///
-    /// The thread polls for input every 16 milliseconds. Each input event is
-    /// sent as [`CrosstermEvent::Event`]. If no event arrives within the poll
-    /// window, a [`CrosstermEvent::Tick`] is sent instead, so the receiver
-    /// gets a steady heartbeat even when the user is idle.
-    ///
-    /// The thread exits once the returned receiver is dropped.
-    pub fn events(&mut self) -> mpsc::Receiver<CrosstermEvent> {
+    pub fn spawn_event_listener(&mut self) -> mpsc::Receiver<CrosstermEvent> {
         let (tx, rx) = mpsc::channel::<CrosstermEvent>();
-        let tick_rate = Duration::from_millis(16);
+        let poll_rate = Duration::from_millis(16);
 
         thread::spawn(move || {
             loop {
-                if event::poll(tick_rate).unwrap_or(false) {
-                    if let Ok(event) = event::read()
-                        && tx.send(CrosstermEvent::Event(event)).is_err()
-                    {
-                        break;
+                match event::poll(poll_rate) {
+                    Ok(true) => {
+                        if let Ok(event) = event::read()
+                            && tx.send(CrosstermEvent::Event(event)).is_err()
+                        {
+                            break;
+                        }
                     }
-                } else if tx.send(CrosstermEvent::Tick).is_err() {
-                    break;
+                    Ok(false) => {
+                        // Optional: keep Tick if systems rely on it,
+                        // otherwise omit so the channel stays quiet when idle.
+                        if tx.send(CrosstermEvent::Tick).is_err() {
+                            break;
+                        }
+                    }
+                    Err(_) => break,
                 }
             }
         });
 
         rx
+    }
+
+    pub fn poll_event(&self) -> Option<CrosstermEvent> {
+        self.event_rx.as_ref()?.try_recv().ok()
     }
 
     /// Redraws only the positions that were marked dirty since the last update.
@@ -152,6 +159,7 @@ impl Terminal {
     /// or the final flush fails.
     pub fn render_update(&mut self, buffer: &mut Buffer) -> io::Result<()> {
         info!(target: "CORE", "RENDER UPDATE - Started");
+        tracing::info!(target: "CORE", "Test");
 
         let mut dirty_cells = take(buffer.get_dirty());
         dirty_cells.sort_unstable_by_key(|v| (v.1, v.0));

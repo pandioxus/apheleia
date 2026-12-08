@@ -32,7 +32,7 @@ pub struct World {
     pub terminal_size: (u16, u16),
     pub buffer: Rc<RefCell<Buffer>>,
 
-    pub terminal_event: Option<TerminalEvent>,
+    pub app_events: Vec<TerminalEvent>,
     pub current_stage: WorldRunStage,
 
     nodeid_gen: IdGenerator<NodeId>,
@@ -62,7 +62,7 @@ impl World {
             terminal_size,
             buffer: Rc::new(RefCell::new(Buffer::new(terminal_size))),
 
-            terminal_event: None,
+            app_events: Default::default(),
 
             nodeid_gen: IdGenerator::new(1), // 0 is reserved for terminal 'root'
             registered_nodeids: Default::default(),

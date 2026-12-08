@@ -5,23 +5,17 @@ pub mod style;
 pub mod terminal;
 
 use std::error::Error;
-
+use std::path::PathBuf;
 use tracing::info;
-use tracing_subscriber::{
-    EnvFilter,
-    fmt::{self, FormatEvent, FormatFields, format::Writer},
-    prelude::*,
-    registry::LookupSpan,
-};
+use tracing_subscriber::fmt::format::Writer;
+use tracing_subscriber::fmt::{self, FormatEvent, FormatFields};
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::registry::LookupSpan;
+use tracing_subscriber::util::SubscriberInitExt;
+use tracing_subscriber::{EnvFilter, Layer};
 
-/// NOTE: AI Used to write this
-///
-/// A [`FormatEvent`] implementation that writes each log event as a single line.
-///
-/// Each line has the form `[LEVEL] [TIMESTAMP] [TARGET] message`, where the
-/// timestamp uses local time formatted as `YYYY-MM-DD HH:MM:SS`. Fields are
-/// formatted by the subscriber's configured field formatter.
 struct CustomFormatter;
+
 impl<S, N> FormatEvent<S, N> for CustomFormatter
 where
     S: tracing::Subscriber + for<'a> LookupSpan<'a>,
@@ -52,25 +46,30 @@ where
     }
 }
 
-/// NOTE: AI Used to write this
-///
+fn resolve_log_dir() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|p| p.to_path_buf()))
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
 /// Initializes the global tracing subscriber to write logs to `app.log`.
 ///
-/// Logs are written in the current directory through a non-blocking writer, so
-/// the returned [`WorkerGuard`](tracing_appender::non_blocking::WorkerGuard)
-/// must be kept alive for the lifetime of the program. Dropping it stops the
-/// background writer and may lose buffered log lines.
+/// Logs are written next to the running executable (falling back to `.` if
+/// unavailable) through a non-blocking writer, so the returned
+/// [`WorkerGuard`](tracing_appender::non_blocking::WorkerGuard) must be kept
+/// alive for the lifetime of the program. Dropping it stops the background
+/// writer and may lose buffered log lines.
 ///
-/// The minimum level defaults to `debug` and can be overridden with the
-/// `RUST_LOG` environment variable. ANSI color codes are disabled in the output.
-///
-/// # Panics
-///
-/// Panics if a global subscriber has already been set.
+/// Bridges `log` crate macros into `tracing` when the `tracing-log` feature is
+/// enabled on `tracing-subscriber`. The minimum level defaults to `debug` and
+/// can be overridden with the `RUST_LOG` environment variable. ANSI color codes
+/// are disabled in the output.
 ///
 /// # Errors
 ///
-/// Returns an error if the logger cannot be set up.
+/// Returns an error if the `log` bridge fails or if a global subscriber cannot
+/// be registered (for example, if one is already set).
 ///
 /// # Examples
 ///
@@ -80,22 +79,27 @@ where
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 pub fn setup_logger() -> Result<tracing_appender::non_blocking::WorkerGuard, Box<dyn Error>> {
-    // Non-blocking file writer to app.log
-    let file_appender = tracing_appender::rolling::never(".", "app.log");
+    // Bridge `log` crate events into `tracing` if `tracing-log` is enabled.
+    #[cfg(feature = "tracing-log")]
+    tracing_log::LogTracer::init()?;
+
+    // Anchor `app.log` next to the executable so working-directory shifts don't hide it.
+    let log_dir = resolve_log_dir();
+    let file_appender = tracing_appender::rolling::never(log_dir, "app.log");
     let (non_blocking, guard) = tracing_appender::non_blocking(file_appender);
 
-    // Filter levels for the file (defaults to DEBUG; can be overridden via RUST_LOG)
+    // Filter levels for the file (defaults to DEBUG; can be overridden via RUST_LOG).
     let file_filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("debug"));
 
-    // File Layer ONLY
+    // File Layer ONLY.
     let file_layer = fmt::layer()
         .event_format(CustomFormatter)
         .with_writer(non_blocking)
         .with_ansi(false)
         .with_filter(file_filter);
 
-    // Register only the file layer
-    tracing_subscriber::registry().with(file_layer).init();
+    // Register the global subscriber without panicking if one already exists.
+    tracing_subscriber::registry().with(file_layer).try_init()?;
 
     info!(target: "CORE", "Log started");
 
