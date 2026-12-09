@@ -74,6 +74,8 @@ impl BorderExtension {
 
 pub fn render_border_extensions(query: Query<(&BorderExtension, Canvas), OnRender>) {
     for (border, mut canvas) in query.iter() {
+        canvas.clear_rect();
+
         let size = canvas.get_size();
 
         let mut top = String::new();

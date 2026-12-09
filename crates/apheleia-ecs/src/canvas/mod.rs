@@ -28,6 +28,19 @@ impl Canvas {
             .clone()
     }
 
+    pub fn clear_rect(&mut self) {
+        let bounds = self.nodedata.get_global_bounds().as_ref().unwrap();
+        let bounds_position = bounds.get_position();
+        let size = bounds.get_size();
+
+        let mut buffer = self.buffer.borrow_mut();
+        buffer.clear_rect_at_z(
+            (bounds_position.x, bounds_position.y),
+            self.nodedata.get_z(),
+            (size.w, size.h),
+        );
+    }
+
     pub fn write_text(&mut self, text: &str, position: (u16, u16), style: Option<Style>) {
         let bounds = self.nodedata.get_global_bounds().as_ref().unwrap();
         let bounds_position = bounds.get_position();

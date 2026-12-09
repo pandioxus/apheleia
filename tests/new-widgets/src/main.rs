@@ -5,7 +5,7 @@ use apheleia_core::setup_logger;
 use apheleia_ecs::{
     local_events::RenderEvent,
     query::Query,
-    system::params::{event_emitter::LocalEmitter, terminal_events::OnKeys},
+    system::params::{event_emitter::LocalEmitter, terminal_events::keys::OnKeys},
     types::NodeId,
 };
 use apheleia_widgets::label::{LabelExtension, LabelWidget};

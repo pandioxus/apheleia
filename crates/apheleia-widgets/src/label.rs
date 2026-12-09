@@ -99,6 +99,7 @@ fn render_label_extensions(query: Query<(&LabelExtension, Canvas), OnRender>) {
             VerticalAlignment::Bottom => size.h - 1,
         };
 
+        canvas.clear_rect();
         canvas.write_text(&ext.text, (position.x, position.y), Some(ext.style));
     }
 }
