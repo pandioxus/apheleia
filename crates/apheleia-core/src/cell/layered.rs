@@ -31,11 +31,12 @@ pub trait LayeredCellsTrait {
     /// blend. If no layer exists at `z`, `cell` is pushed as a new layer.
     fn insert_cell(&mut self, cell: Cell, z: i8);
 
+    // TODO: Update docs for this function
     /// Removes the layer at height `z`, if one exists.
     ///
     /// The removal uses `swap_remove`, so the order of the remaining layers
     /// may change. This is a no-op if no layer exists at `z`.
-    fn remove_at_z(&mut self, z: i8);
+    fn remove_at_z(&mut self, z: i8) -> bool;
 
     /// Flattens all layers into a single cell by sorting them by `z` and
     /// blending each layer, from lowest to highest, onto the bottom layer.
@@ -68,10 +69,13 @@ impl LayeredCellsTrait for LayeredCells {
         self.push((z, cell));
     }
 
-    fn remove_at_z(&mut self, z: i8) {
+    fn remove_at_z(&mut self, z: i8) -> bool {
         if let Some(index) = self.iter().position(|(cell_z, _)| *cell_z == z) {
             self.swap_remove(index);
+            return true;
         }
+
+        false
     }
 
     fn composite(&mut self) -> Option<Cell> {

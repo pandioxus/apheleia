@@ -296,8 +296,10 @@ impl Buffer {
 
         for y in (position.1)..(position.1 + size.1) {
             for x in (position.0)..(position.0 + size.0) {
-                self.cells[(y * self.size.0 + x) as usize].1.remove_at_z(z);
-                self.dirty.push((x, y));
+                let exists = self.cells[(y * self.size.0 + x) as usize].1.remove_at_z(z);
+                if exists {
+                    self.dirty.push((x, y));
+                }
             }
         }
     }
@@ -350,9 +352,11 @@ impl Buffer {
             self.size.1
         );
 
-        self.cells[(position.1 * self.size.0 + position.0) as usize]
+        let result = self.cells[(position.1 * self.size.0 + position.0) as usize]
             .1
             .remove_at_z(z);
-        self.dirty.push(position);
+        if result {
+            self.dirty.push(position);
+        }
     }
 }
