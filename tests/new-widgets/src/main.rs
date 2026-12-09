@@ -18,7 +18,7 @@ fn get_event_and_set_label(
     for key_event in keys.iter() {
         for (id, ext) in q.iter() {
             ext.text = format!(
-                "PRESSED: {}",
+                "YA PRESSED: {}",
                 key_event.code.as_char().or(Some(' ')).unwrap()
             )
             .to_string();

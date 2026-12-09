@@ -20,7 +20,7 @@ use tracing::info;
 
 use crate::{
     buffer::Buffer,
-    cell::layered::LayeredCellsTrait,
+    cell::{Cell, layered::LayeredCellsTrait},
     events::CrosstermEvent,
     style::{Style, modifiers::Modifiers},
 };
@@ -209,11 +209,11 @@ impl Terminal {
                     queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
                     batch_text.clear();
-                    current_pos = (x, y);
-                    current_style = composed_cell.style;
+                    // current_pos = (x, y);
+                    // current_style = composed_cell.style;
                     offset_x = 0;
 
-                    batch_text.push(composed_cell.c);
+                    // batch_text.push(composed_cell.c);
                     continue;
                 }
 
@@ -234,12 +234,16 @@ impl Terminal {
                 batch_text.push(composed_cell.c);
                 *cell = composed_cell;
             } else {
-                queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
+                if *cell == Cell::default() {
+                    queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
-                batch_text.clear();
-                current_pos = (x, y);
-                offset_x = 0;
-                current_style = Style::default();
+                    batch_text.clear();
+                    current_pos = (x, y);
+                    offset_x = 0;
+                    current_style = Style::default();
+
+                    continue;
+                }
 
                 batch_text.push(' ');
                 offset_x += 1;
