@@ -107,6 +107,7 @@ impl Apheleia {
 
         self.world.current_stage = WorldRunStage::RenderClear;
         self.render_flip()?;
+
         while self.world.is_running {
             self.event();
             self.update();
@@ -119,6 +120,8 @@ impl Apheleia {
             sleep(Duration::from_millis(16)); // TODO: Temporary. Replace with delta time tracking
             // with solid 60fps
         }
+
+        self.terminal.quit()?;
 
         Ok(())
     }

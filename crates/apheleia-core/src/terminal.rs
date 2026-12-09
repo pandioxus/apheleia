@@ -9,12 +9,12 @@ use std::{
 
 use crossterm::{
     cursor::{self, MoveTo},
-    event::{self},
+    event::{self, DisableMouseCapture, EnableMouseCapture},
     execute, queue,
     style::{
         self, Color, Print, SetAttribute, SetAttributes, SetBackgroundColor, SetForegroundColor,
     },
-    terminal::{Clear, EnterAlternateScreen},
+    terminal::{self, Clear, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use tracing::info;
 
@@ -96,7 +96,7 @@ impl Terminal {
         crossterm::terminal::enable_raw_mode()?;
         execute!(self.stdout, cursor::Hide)?;
         execute!(self.stdout, EnterAlternateScreen)?;
-        // TODO: Use alternate screen
+        execute!(self.stdout, EnableMouseCapture)?;
 
         Ok(())
     }
@@ -333,6 +333,16 @@ impl Terminal {
         buffer.clear_dirty();
 
         info!(target: "CORE", "RENDER CLEAR - Ended. Flushed {} render queue calls", unsafe {QUEUE_COUNT});
+        Ok(())
+    }
+
+    pub fn quit(&mut self) -> io::Result<()> {
+        terminal::disable_raw_mode()?;
+
+        execute!(self.stdout, cursor::Show)?;
+        execute!(self.stdout, LeaveAlternateScreen)?;
+        execute!(self.stdout, DisableMouseCapture)?;
+
         Ok(())
     }
 }
