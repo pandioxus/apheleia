@@ -31,7 +31,6 @@ pub fn render_background_extensions(query: Query<(&BackgroundExtension, Canvas),
 
         let text = '\0'.to_string().repeat(size.w as usize);
 
-        canvas.clear_rect();
         for y in 0..size.h {
             canvas.write_text(
                 &text,

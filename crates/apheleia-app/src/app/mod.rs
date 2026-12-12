@@ -80,6 +80,7 @@ impl Apheleia {
 
     fn render_flip(&mut self) -> io::Result<()> {
         self.world.current_stage = WorldRunStage::RenderClear;
+
         self.world.system_run(SystemStage::PreRender);
         self.world.system_run(SystemStage::Render);
         self.world.system_run(SystemStage::PostRender);
