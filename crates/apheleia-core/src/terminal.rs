@@ -291,7 +291,10 @@ impl Terminal {
             QUEUE_COUNT = 0;
         }
         for y in 0..buffer.size.1 {
+            current_pos = (0, y);
+
             for x in 0..buffer.size.0 {
+                tracing::info!(target: "TERMINALDEBUG", "current position: {} {} & {:?}", x, y, current_pos);
                 let (cell, layer_cells) = buffer.get_mut((x, y));
                 let composed_cell = layer_cells.composite();
 
@@ -314,6 +317,7 @@ impl Terminal {
                         current_style = result_cell.style;
                         current_pos = (x, y);
                     }
+
                     batch_text.push(result_cell.c);
                 } else {
                     queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
@@ -328,7 +332,6 @@ impl Terminal {
             queue_batch(&mut self.stdout, &batch_text, current_pos, current_style)?;
 
             batch_text.clear();
-            current_pos = (0, y);
             current_style = Style::default();
         }
 
