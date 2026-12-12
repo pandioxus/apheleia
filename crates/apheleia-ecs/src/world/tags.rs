@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::{any::TypeId, collections::HashSet};
 
 use crate::{tags::TagTrait, types::NodeId, world::World};
 
@@ -14,8 +14,13 @@ impl World {
     }
 
     #[inline]
-    pub fn get_nodes_tagged<T: TagTrait>(&self) -> &HashSet<NodeId> {
-        self.tags_registry.get_nodes::<T>()
+    pub fn get_nodes_tagged<T: TagTrait>(&self) -> Option<&HashSet<NodeId>> {
+        self.tags_registry.get_nodes_tagged::<T>()
+    }
+
+    #[inline]
+    pub fn get_tags_for_node(&self, id: NodeId) -> Option<&HashSet<TypeId>> {
+        self.tags_registry.get_tags_for_node(id)
     }
 
     #[inline]
