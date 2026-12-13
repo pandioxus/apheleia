@@ -1,6 +1,7 @@
+pub mod canvas;
 pub mod extension;
 pub mod node;
-pub mod canvas;
+pub mod tags;
 
 use std::collections::HashSet;
 

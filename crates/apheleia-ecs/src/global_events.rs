@@ -17,13 +17,31 @@ pub struct GlobalEventRegistry {
 }
 impl GlobalEventRegistry {
     pub fn mark<T: TagTrait, G: GlobalEvent>(&mut self) {
-        info!(target: "ECS", "Marking Tag: {:?} with global event: {:?}", TypeId::of::<T>(), TypeId::of::<G>());
+        info!(target: "ecs", "marking tag: {:?} with global event: {:?}", typeid::of::<t>(), typeid::of::<g>());
         self.events
             .entry(TypeId::of::<T>())
             .and_modify(|set| {
                 set.insert(TypeId::of::<G>());
             })
-            .or_default();
+            .or_insert({
+                let mut set = HashSet::<TypeId>::default();
+                set.insert(TypeId::of::<G>());
+                set
+            });
+    }
+
+    pub fn mark_typeid<G: GlobalEvent>(&mut self, typeid: TypeId) {
+        info!(target: "ecs", "marking tag: {:?} with global event: {:?}", typeid, TypeId::of::<g>());
+        self.events
+            .entry(typeid)
+            .and_modify(|set| {
+                set.insert(TypeId::of::<G>());
+            })
+            .or_insert({
+                let mut set = HashSet::<TypeId>::default();
+                set.insert(TypeId::of::<G>());
+                set
+            });
     }
 
     pub fn is_marked<T: TagTrait, G: GlobalEvent>(&self) -> bool {
