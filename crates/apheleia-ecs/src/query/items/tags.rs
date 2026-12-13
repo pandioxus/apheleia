@@ -15,6 +15,6 @@ impl QueryItem for Tags {
         id: crate::types::NodeId,
     ) -> Option<Self::Item<'w>> {
         let world = unsafe { &mut *world };
-        world.get_tags_for_node(id)
+        world.get_tags().get_tags_for_node(id)
     }
 }

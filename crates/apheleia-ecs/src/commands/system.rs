@@ -33,6 +33,8 @@ impl AddSystem {
 
 impl WorldCommand for AddSystem {
     fn execute(self: Box<Self>, world: &mut World) {
-        world.system_register_boxed(self.stage, self.system);
+        world
+            .get_systems_mut()
+            .add_system_boxed(self.stage, self.system);
     }
 }

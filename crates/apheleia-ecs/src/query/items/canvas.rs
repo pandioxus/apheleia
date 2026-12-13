@@ -3,7 +3,7 @@ use crate::{canvas::Canvas, query::items::QueryItem};
 impl QueryItem for Canvas {
     type Item<'w> = Canvas;
 
-    fn match_ids(world: &crate::world::World) -> Option<Vec<crate::types::NodeId>> {
+    fn match_ids(_world: &crate::world::World) -> Option<Vec<crate::types::NodeId>> {
         None
     }
 
@@ -13,7 +13,7 @@ impl QueryItem for Canvas {
     ) -> Option<Self::Item<'w>> {
         let world = unsafe { &mut *world };
 
-        if let Some(data) = world.get_nodedata(id) {
+        if let Some(data) = world.get_nodedata().get(id) {
             return Some(Canvas::new(id, data.clone(), world.buffer.clone()));
         }
         None

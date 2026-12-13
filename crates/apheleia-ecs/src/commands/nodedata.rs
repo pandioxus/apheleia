@@ -1,4 +1,4 @@
-use crate::{nodedata::definition::NodeData, types::NodeId, commands::WorldCommand};
+use crate::{commands::WorldCommand, nodedata::definition::NodeData, types::NodeId};
 
 #[derive(Debug)]
 pub struct SetNodeData(pub NodeId, pub NodeData);
@@ -9,7 +9,7 @@ impl SetNodeData {
 }
 impl WorldCommand for SetNodeData {
     fn execute(self: Box<Self>, world: &mut crate::world::World) {
-        world.nodedata_write(self.0, self.1);
+        world.get_nodedata_mut().write_data(self.0, self.1);
     }
 }
 
@@ -24,7 +24,8 @@ impl WorldCommand for CalculateGlobalBoundsForNode {
     fn execute(self: Box<Self>, world: &mut crate::world::World) {
         let bounds = world.calculate_global_bounds(self.0);
         world
-            .get_nodedata_mut(self.0)
+            .get_nodedata_mut()
+            .get_mut(self.0)
             .expect("NodeData not found for ID")
             .set_global_bounds(bounds);
     }

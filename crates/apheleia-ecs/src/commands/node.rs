@@ -51,7 +51,7 @@ impl NodeSetData {
 }
 impl NodeSubCommand for NodeSetData {
     fn execute(self: Box<Self>, id: NodeId, world: &mut World) {
-        world.nodedata_write(id, self.0);
+        world.get_nodedata_mut().write_data(id, self.0);
     }
 }
 
@@ -62,6 +62,6 @@ impl<T: Extension> NodeAddExtension<T> {
 }
 impl<T: Extension> NodeSubCommand for NodeAddExtension<T> {
     fn execute(self: Box<Self>, id: NodeId, world: &mut World) {
-        world.add_extension(id, self.0);
+        world.get_extensions_mut().add_extension(id, self.0);
     }
 }

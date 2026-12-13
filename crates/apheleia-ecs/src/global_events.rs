@@ -17,7 +17,7 @@ pub struct GlobalEventRegistry {
 }
 impl GlobalEventRegistry {
     pub fn mark<T: TagTrait, G: GlobalEvent>(&mut self) {
-        info!(target: "ecs", "marking tag: {:?} with global event: {:?}", typeid::of::<t>(), typeid::of::<g>());
+        info!(target: "ecs", "marking tag: {:?} with global event: {:?}", TypeId::of::<T>(), TypeId::of::<G>());
         self.events
             .entry(TypeId::of::<T>())
             .and_modify(|set| {

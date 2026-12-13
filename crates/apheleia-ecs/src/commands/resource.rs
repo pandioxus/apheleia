@@ -1,4 +1,4 @@
-use crate::{resource::traits::Resource, commands::WorldCommand};
+use crate::{commands::WorldCommand, resource::traits::Resource};
 
 #[derive(Debug)]
 pub struct InsertResource<T: Resource>(T);
@@ -11,6 +11,6 @@ impl<T: Resource> InsertResource<T> {
 
 impl<T: Resource> WorldCommand for InsertResource<T> {
     fn execute(self: Box<Self>, world: &mut crate::world::World) {
-        world.resource_insert(self.0);
+        world.get_resources_mut().add(self.0);
     }
 }

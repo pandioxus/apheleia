@@ -17,7 +17,8 @@ impl World {
 
         let parent_id = self.relations.get_ancestor_ids(&node_id).ok().unwrap()[0];
         let node_bound = self
-            .get_nodedata(node_id)
+            .get_nodedata()
+            .get(node_id)
             .expect("NodeData for given node_id does not exist")
             .get_bounds();
 
@@ -42,7 +43,8 @@ impl World {
         }
 
         let parent_global_bound = self
-            .get_nodedata(parent_id)
+            .get_nodedata()
+            .get(parent_id)
             .expect("NodeData for given node_id's parent does not exist")
             .get_global_bounds()
             .as_ref()

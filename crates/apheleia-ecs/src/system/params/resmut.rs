@@ -26,11 +26,9 @@ impl<'w, T: Resource + 'static> DerefMut for ResMut<'w, T> {
 
 impl<T: Resource + 'static> SystemParam for ResMut<'static, T> {
     unsafe fn fetch<'w>(world: *mut crate::world::World) -> Option<Self> {
-        let world = unsafe {
-            &mut *world
-        };
+        let world = unsafe { &mut *world };
 
-        if let Some(res) = world.resource_get_mut::<T>() {
+        if let Some(res) = world.get_resources_mut().get_mut::<T>() {
             return Some(ResMut::new(res));
         }
         None

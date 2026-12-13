@@ -21,11 +21,9 @@ impl<'w, T: Resource + 'static> Deref for Res<'w, T> {
 
 impl<T: Resource + 'static> SystemParam for Res<'static, T> {
     unsafe fn fetch<'w>(world: *mut crate::world::World) -> Option<Self> {
-        let world = unsafe {
-            &* world
-        };
+        let world = unsafe { &*world };
 
-        if let Some(res) = world.resource_get::<T>() {
+        if let Some(res) = world.get_resources().get::<T>() {
             return Some(Res::new(res));
         }
         None

@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-use apheleia_core::events::{KeyEvent, MouseEvent, TerminalEvent};
+use apheleia_core::events::{MouseEvent, TerminalEvent};
 
 use crate::{system::definitions::SystemParam, types::WorldRunStage};
 

@@ -9,7 +9,7 @@ impl QueryItem for NodeData {
 
     unsafe fn fetch<'w>(world: *mut World, id: NodeId) -> Option<Self::Item<'w>> {
         let world = unsafe { &*world };
-        if let Some(data) = world.get_nodedata(id) {
+        if let Some(data) = world.get_nodedata().get(id) {
             return Some(data);
         }
         None

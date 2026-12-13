@@ -11,7 +11,7 @@ pub struct OnLocalEvent<E: LocalEvent> {
 }
 impl<E: LocalEvent> QueryFilter for OnLocalEvent<E> {
     fn matches(world: &crate::world::World, id: crate::types::NodeId) -> bool {
-        world.is_node_marked_with_localevent::<E>(id)
+        world.get_local_events().is_node_marked::<E>(id)
     }
 }
 
@@ -22,6 +22,6 @@ impl QueryFilter for OnRender {
             return true;
         }
 
-        world.is_node_marked_with_localevent::<RenderEvent>(id)
+        world.get_local_events().is_node_marked::<RenderEvent>(id)
     }
 }

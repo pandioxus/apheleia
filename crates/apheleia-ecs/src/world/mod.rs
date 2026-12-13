@@ -1,13 +1,6 @@
 pub mod bounds;
 pub mod commands;
-pub mod extensions;
-pub mod global_events;
-pub mod local_events;
 pub mod node;
-pub mod nodedata;
-pub mod resource;
-pub mod systems;
-pub mod tags;
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -24,7 +17,7 @@ use crate::{
     resource::store::ResourceStore,
     system::store::SystemStore,
     tags::TagRegistry,
-    types::{NodeId, WorldRunStage},
+    types::{NodeId, SystemStage, WorldRunStage},
 };
 
 pub struct World {
@@ -79,5 +72,72 @@ impl World {
 
             world_commands: Default::default(),
         }
+    }
+
+    #[inline]
+    pub fn get_nodedata(&self) -> &NodeDataStore {
+        &self.nodedata
+    }
+    #[inline]
+    pub fn get_nodedata_mut(&mut self) -> &mut NodeDataStore {
+        &mut self.nodedata
+    }
+
+    #[inline]
+    pub fn get_resources(&self) -> &ResourceStore {
+        &self.resource_store
+    }
+    #[inline]
+    pub fn get_resources_mut(&mut self) -> &mut ResourceStore {
+        &mut self.resource_store
+    }
+
+    #[inline]
+    pub fn get_extensions(&self) -> &ExtensionStore {
+        &self.extension_store
+    }
+    #[inline]
+    pub fn get_extensions_mut(&mut self) -> &mut ExtensionStore {
+        &mut self.extension_store
+    }
+
+    #[inline]
+    pub fn get_systems(&self) -> &SystemStore {
+        &self.system_store
+    }
+    #[inline]
+    pub fn get_systems_mut(&mut self) -> &mut SystemStore {
+        &mut self.system_store
+    }
+    pub fn run_system_stage(&mut self, stage: SystemStage) {
+        let ptr = self as *mut World;
+        self.system_store.run_stage(stage, ptr);
+    }
+
+    #[inline]
+    pub fn get_tags(&self) -> &TagRegistry {
+        &self.tags_registry
+    }
+    #[inline]
+    pub fn get_tags_mut(&mut self) -> &mut TagRegistry {
+        &mut self.tags_registry
+    }
+
+    #[inline]
+    pub fn get_local_events(&self) -> &LocalEventRegistry {
+        &self.local_events
+    }
+    #[inline]
+    pub fn get_local_events_mut(&mut self) -> &mut LocalEventRegistry {
+        &mut self.local_events
+    }
+
+    #[inline]
+    pub fn get_global_events(&self) -> &GlobalEventRegistry {
+        &self.global_events
+    }
+    #[inline]
+    pub fn get_global_events_mut(&mut self) -> &mut GlobalEventRegistry {
+        &mut self.global_events
     }
 }

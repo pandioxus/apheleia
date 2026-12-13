@@ -1,4 +1,4 @@
-use crate::{extension::traits::Extension, types::NodeId, commands::WorldCommand};
+use crate::{commands::WorldCommand, extension::traits::Extension, types::NodeId};
 
 #[derive(Debug)]
 pub struct AddExtension<T: Extension>(pub NodeId, pub T);
@@ -9,6 +9,6 @@ impl<T: Extension> AddExtension<T> {
 }
 impl<T: Extension> WorldCommand for AddExtension<T> {
     fn execute(self: Box<Self>, world: &mut crate::world::World) {
-        world.add_extension(self.0, self.1);
+        world.get_extensions_mut().add_extension(self.0, self.1);
     }
 }
